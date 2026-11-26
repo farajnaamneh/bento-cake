@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bento.cake · אב-טיפוס</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font-family: sans-serif; color: #000; background: #f2f2f2; display: flex; flex-direction: column; align-items: center; padding: 16px; gap: 12px; }
+  button, input, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+
+  .modes { display: flex; border: 2px solid #000; border-radius: 999px; overflow: hidden; background: #fff; }
+  .modes button { border: 0; background: #fff; padding: 8px 18px; font-weight: bold; }
+  .modes button.on { background: #000; color: #fff; }
+  .demo { font-size: 12px; color: #555; }
+
+  .phone { width: 390px; height: 780px; max-width: 100%; background: #fff; border: 2px solid #000; border-radius: 34px; overflow: hidden; display: flex; flex-direction: column; position: relative; }
+  @media (max-width: 440px) {
+    body { padding: 0; gap: 0; background: #fff; }
+    .modes { border-radius: 0; width: 100%; border-width: 0 0 2px; }
+    .modes button { flex: 1; }
+    .demo { display: none; }
+    .phone { width: 100%; height: calc(100% - 40px); border: 0; border-radius: 0; }
+  }
+
+  header { padding: 14px 16px 10px; border-bottom: 1px solid #000; display: flex; align-items: center; gap: 10px; min-height: 54px; }
+  header h1 { font-size: 18px; margin: 0; flex: 1; }
+  .back { border: 1px solid #000; background: #fff; border-radius: 8px; padding: 4px 10px; }
+
+  main { flex: 1; overflow-y: auto; padding: 14px 16px 20px; display: flex; flex-direction: column; gap: 10px; }
+
+  nav { display: flex; border-top: 2px solid #000; background: #fff; }
+  nav button { flex: 1; border: 0; background: #fff; padding: 8px 0 10px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 12px; position: relative; }
+  nav button .ic { font-size: 20px; line-height: 1; }
+  nav button.on { font-weight: bold; }
+  nav button.on::before { content: ""; position: absolute; top: -2px; left: 25%; right: 25%; height: 4px; background: #000; }
+  .badge { position: absolute; top: 4px; left: calc(50% - 22px); background: #000; color: #fff; border-radius: 999px; font-size: 10px; min-width: 16px; padding: 1px 4px; }
+
+  .btn { display: block; width: 100%; padding: 13px; background: #000; color: #fff; border: 0; border-radius: 10px; font-weight: bold; text-align: center; }
+  .btn:disabled { background: #bbb; cursor: not-allowed; }
+  .btn2 { border: 1px solid #000; background: #fff; border-radius: 8px; padding: 6px 10px; font-size: 13px; }
+  .btn2.on { background: #000; color: #fff; }
+  .btn2:disabled { border-color: #bbb; color: #bbb; text-decoration: line-through; cursor: not-allowed; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .row { display: flex; align-items: center; gap: 8px; }
+  .between { justify-content: space-between; }
+  .muted { color: #666; }
+  .small { font-size: 12px; }
+  .title { font-size: 17px; font-weight: bold; margin: 0; }
+  .sticky { position: sticky; bottom: -20px; background: #fff; padding: 8px 0 4px; margin-top: auto; }
+
+  .img { background: #eee; border: 1px solid #000; display: flex; align-items: center; justify-content: center; color: #888; font-size: 12px; flex: none; }
+  .card { border: 1px solid #000; border-radius: 12px; padding: 8px; display: flex; gap: 10px; align-items: center; background: #fff; text-align: right; width: 100%; }
+  .card .img { width: 64px; height: 64px; border-radius: 8px; }
+  .card b { display: block; }
+  .tag { display: inline-block; border: 1px solid #000; border-radius: 999px; font-size: 11px; padding: 0 6px; margin-top: 3px; }
+
+  .field { width: 100%; border: 1px solid #000; border-radius: 8px; padding: 10px; background: #fff; }
+  label { font-size: 13px; font-weight: bold; }
+  .hint { font-size: 11px; color: #666; }
+  .err { font-size: 12px; color: #000; font-weight: bold; }
+
+  .line { display: flex; justify-content: space-between; border-bottom: 1px dotted #000; padding: 7px 0; }
+  .note { border: 1px dashed #000; border-radius: 8px; padding: 8px; font-size: 12px; }
+
+  .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+  .cal .h { font-weight: bold; font-size: 12px; padding: 4px 0; }
+  .cal button { border: 1px solid #000; background: #fff; border-radius: 8px; padding: 9px 0; font-size: 14px; }
+  .cal button.on { background: #000; color: #fff; }
+  .cal button:disabled { border-color: #ccc; color: #bbb; text-decoration: line-through; cursor: not-allowed; }
+
+  .chat { display: flex; flex-direction: column; gap: 6px; }
+  .bubble { border: 1px solid #000; border-radius: 14px; padding: 8px 10px; max-width: 82%; font-size: 14px; }
+  .bubble.me { align-self: flex-start; }
+  .bubble.them { align-self: flex-end; background: #eee; }
+  .bubble .who { font-size: 10px; color: #666; display: block; margin-bottom: 2px; }
+  .composer { display: flex; gap: 6px; }
+  .composer input { flex: 1; }
+
+  .order { border: 1px solid #000; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 4px; }
+  .order.dim { border-color: #bbb; color: #888; }
+  .status { border: 1px solid currentColor; border-radius: 999px; font-size: 11px; padding: 1px 8px; }
+  .big { font-size: 52px; text-align: center; margin: 20px 0 0; }
+  .empty { text-align: center; color: #666; padding: 40px 10px; }
+
+  .stepper { display: inline-flex; border: 1px solid #000; border-radius: 8px; overflow: hidden; }
+  .stepper button { border: 0; background: #fff; width: 32px; }
+  .stepper span { padding: 4px 10px; border-inline: 1px solid #000; min-width: 34px; text-align: center; }
+  .okr { border: 2px solid #000; border-radius: 12px; overflow: hidden; }
+  .okr .obj { background: #000; color: #fff; padding: 10px 12px; }
+  .okr .obj small { display: block; font-size: 11px; opacity: .75; }
+  .okr .obj b { font-size: 15px; }
+  .kr { padding: 10px 12px; border-top: 1px solid #000; display: flex; flex-direction: column; gap: 4px; }
+  .kr .top { display: flex; justify-content: space-between; gap: 8px; }
+  .kr .id { font-weight: bold; }
+  .bar { height: 8px; border: 1px solid #000; border-radius: 999px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: #000; }
+  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .kpi { border: 1px solid #000; border-radius: 10px; padding: 8px; text-align: center; }
+  .kpi .v { font-size: 22px; font-weight: bold; display: block; }
+  .kpi .l { font-size: 11px; }
+  .toast { position: absolute; bottom: 80px; left: 16px; right: 16px; background: #000; color: #fff; border-radius: 10px; padding: 10px 12px; font-size: 13px; text-align: center; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<div class="modes">
+  <button id="m-customer" class="on" onclick="setMode('customer')">תצוגת לקוחה</button>
+  <button id="m-owner" onclick="setMode('owner')">תצוגת בעלת העסק</button>
+</div>
+<div class="demo">אב-טיפוס עם נתוני דמו · מחירים, עוגות ותשובות הם לדוגמה בלבד · שתי התצוגות חולקות את אותם נתונים</div>
+
+<div class="phone">
+  <header id="hdr"></header>
+  <main id="view"></main>
+  <nav id="nav"></nav>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+/* ---------------- Mock data ---------------- */
+const TODAY = new Date(2026, 10, 25); // 25.11.2026
+const DAYS = ['א','ב','ג','ד','ה','ו','ש'];
+const DAY_NAMES = ['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+
+const cakes = [
+  { id: 1, name: 'עוגת בנטו שוקולד', price: 120, size: 'קוטר 10 ס"מ', tags: [], desc: 'שוקולד מריר וקרם גנאש.', allergens: 'גלוטן, חלב, ביצים' },
+  { id: 2, name: 'עוגת בנטו פירות יער', price: 130, size: 'קוטר 10 ס"מ', tags: [], desc: 'ספוג וניל, קרם מסקרפונה ופירות יער.', allergens: 'גלוטן, חלב, ביצים' },
+  { id: 3, name: 'עוגת בנטו וניל', price: 110, size: 'קוטר 10 ס"מ', tags: [], desc: 'ספוג וניל וקרם חמאה קלאסי.', allergens: '' },
+  { id: 4, name: 'בנטו ללא גלוטן', price: 140, size: 'קוטר 10 ס"מ', tags: ['ללא גלוטן'], desc: 'ספוג שקדים וקרם שוקולד לבן.', allergens: 'אגוזים (שקדים), חלב, ביצים' },
+  { id: 5, name: 'בנטו טבעונית', price: 140, size: 'קוטר 10 ס"מ', tags: ['טבעוני'], desc: 'שוקולד וקרם קוקוס, בלי מוצרים מן החי.', allergens: 'גלוטן, קוקוס' },
+];
+
+const settings = {
+  openDays: [true, true, true, true, true, true, false], // Sun..Sat
+  slots: ['10:00', '12:00', '14:00', '16:00', '18:00'],
+  perSlot: 2,
+  blocked: [],
+};
+
+const iso = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const fmt = s => { const d = new Date(s + 'T00:00'); return DAY_NAMES[d.getDay()] + ' ' + d.getDate() + '.' + (d.getMonth()+1); };
+
+let nextOrder = 1043;
+const orders = [
+  { id: 1034, cakeId: 1, date: '2026-11-22', time: '12:00', msg: '', name: 'דנה', phone: '050-0000004', status: 'נאספה', mine: false, source: 'whatsapp' },
+  { id: 1035, cakeId: 2, date: '2026-11-22', time: '16:00', msg: 'מזל טוב', name: 'אור', phone: '050-0000005', status: 'נאספה', mine: false, source: 'app' },
+  { id: 1036, cakeId: 4, date: '2026-11-23', time: '14:00', msg: '', name: 'טל', phone: '050-0000006', status: 'נאספה', mine: false, source: 'whatsapp' },
+  { id: 1037, cakeId: 5, date: '2026-11-24', time: '10:00', msg: 'תודה', name: 'נגה', phone: '050-0000007', status: 'לא נאספה', mine: false, source: 'whatsapp' },
+  { id: 1038, cakeId: 3, date: '2026-11-24', time: '18:00', msg: '', name: 'עמית', phone: '050-0000008', status: 'נאספה', mine: false, source: 'app' },
+  { id: 1040, cakeId: 3, date: '2026-11-27', time: '10:00', msg: 'יום הולדת שמח', name: 'מיכל', phone: '050-0000001', status: 'בהכנה', mine: false, source: 'whatsapp' },
+  { id: 1041, cakeId: 2, date: '2026-11-27', time: '12:00', msg: '', name: 'יוסי', phone: '050-0000002', status: 'בהכנה', mine: false, source: 'app' },
+  { id: 1042, cakeId: 1, date: '2026-11-27', time: '18:00', msg: 'בהצלחה', name: 'רון', phone: '050-0000003', status: 'בהכנה', mine: false, source: 'whatsapp' },
+];
+const STATUSES = ['בהכנה', 'מוכנה לאיסוף', 'נאספה'];
+const DONE = ['נאספה', 'לא נאספה'];
+
+let nextQ = 5;
+const questions = [
+  { id: 1, cakeId: 3, from: 'רון', text: 'אפשר בלי סוכר?', answer: 'כרגע לא, אבל אנחנו עובדים על זה.', by: 'owner', mine: false, waitMin: 150 },
+  { id: 2, cakeId: 1, from: 'שירה', text: 'אפשר לכתוב ברכה באנגלית?', answer: null, by: null, mine: false, askedAt: Date.now() - 40 * 60000 },
+  { id: 3, cakeId: null, from: 'גלית', text: 'כמה זמן העוגה נשמרת?', answer: 'העוגה נשמרת עד 3 ימים במקרר. (תשובה לדוגמה)', by: 'bot', mine: false },
+  { id: 4, cakeId: 2, from: 'איתי', text: 'יש אפשרות לשנות צבע?', answer: 'כן, כתבו לי בברכה.', by: 'owner', mine: false, waitMin: 75 },
+];
+
+const faq = [
+  { k: ['נשמר', 'כמה זמן', 'מקרר', 'לשמור'], a: 'העוגה נשמרת עד 3 ימים במקרר. (תשובה לדוגמה)' },
+  { k: ['גודל', 'קוטר', 'כמה אנשים', 'סועדים'], a: 'כל עוגות הבנטו בקוטר 10 ס"מ, מתאימות ל-2–4 אנשים. (תשובה לדוגמה)' },
+  { k: ['מחיר', 'עולה', 'כמה זה'], a: 'המחיר מופיע בעמוד של כל עוגה. (תשובה לדוגמה)' },
+  { k: ['איפה', 'כתובת', 'איסוף'], a: 'האיסוף מהמאפייה, הכתובת מופיעה באישור ההזמנה. (תשובה לדוגמה)' },
+];
+const SENSITIVE = ['אגוז', 'אלרג', 'בוטנ', 'חלב', 'ביצ', 'גלוטן', 'שקד'];
+
+/* ---------------- App state ---------------- */
+let mode = 'customer';
+let tab = { customer: 'home', owner: 'orders' };
+let screen = null;                 // sub-screen inside the current tab
+let filter = 'הכול';
+let draft = { date: null, cakeId: null, time: null, msg: '', name: '', phone: '' };
+let chatCakeId = null;
+let ownerDate = '2026-11-27';
+let lastOrder = null;
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const cake = id => cakes.find(c => c.id === id);
+const $ = id => document.getElementById(id);
+
+function isOpen(dateStr) {
+  const d = new Date(dateStr + 'T00:00');
+  return settings.openDays[d.getDay()] && !settings.blocked.includes(dateStr);
+}
+function slotsTaken(dateStr, time) { return orders.filter(o => o.date === dateStr && o.time === time).length; }
+function freeSlots(dateStr) { return settings.slots.filter(t => slotsTaken(dateStr, t) < settings.perSlot); }
+function dateAvailable(dateStr) { return isOpen(dateStr) && freeSlots(dateStr).length > 0; }
+function firstAvailable() { for (let i = 1; i < 60; i++) { const s = iso(addDays(TODAY, i)); if (dateAvailable(s)) return s; } return null; }
+const pendingQ = () => questions.filter(q => !q.answer).length;
+
+function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 2200); }
+
+/* ---------------- Navigation ---------------- */
+function setMode(m) {
+  mode = m; screen = null;
+  $('m-customer').classList.toggle('on', m === 'customer');
+  $('m-owner').classList.toggle('on', m === 'owner');
+  render();
+}
+function go(t) { tab[mode] = t; screen = null; render(); }
+function show(s) { screen = s; render(); $('view').scrollTop = 0; }
+
+function renderNav() {
+  const items = mode === 'customer'
+    ? [['home', '⌂', 'עוגות'], ['orders', '☰', 'ההזמנות שלי'], ['ask', '?', 'שאלות']]
+    : [['orders', '☰', 'הזמנות'], ['hours', '◷', 'ימים ושעות'], ['inbox', '✉', 'שאלות', pendingQ()], ['metrics', '%', 'מדדים']];
+  $('nav').innerHTML = items.map(([id, ic, label, n]) =>
+    `<button class="${tab[mode] === id ? 'on' : ''}" onclick="go('${id}')">
+       ${n ? `<span class="badge">${n}</span>` : ''}<span class="ic">${ic}</span>${label}</button>`).join('');
+}
+
+function header(title, backTo) {
+  $('hdr').innerHTML = (backTo ? `<button class="back" onclick="${backTo}">→ חזרה</button>` : '') + `<h1>${title}</h1>`;
+}
+
+function render() {
+  renderNav();
+  const v = $('view');
+  if (mode === 'customer') {
+    if (screen === 'date') return dateScreen(v);
+    if (screen === 'cake') return cakeScreen(v);
+    if (screen === 'summary') return summaryScreen(v);
+    if (screen === 'done') return doneScreen(v);
+    if (tab.customer === 'home') return homeScreen(v);
+    if (tab.customer === 'orders') return myOrdersScreen(v);
+    if (tab.customer === 'ask') return askScreen(v);
+  } else {
+    if (tab.owner === 'orders') return ownerOrdersScreen(v);
+    if (tab.owner === 'hours') return hoursScreen(v);
+    if (tab.owner === 'inbox') return inboxScreen(v);
+    if (tab.owner === 'metrics') return metricsScreen(v);
+  }
+}
+
+/* ---------------- Customer screens ---------------- */
+function homeScreen(v) {
+  if (!draft.date || !dateAvailable(draft.date)) draft.date = firstAvailable();
+  header('Bento.cake');
+  const list = cakes.filter(c => filter === 'הכול' || c.tags.includes(filter));
+  v.innerHTML = `
+    <div class="row between">
+      <div><div class="small muted">לתאריך</div><div class="title">${draft.date ? fmt(draft.date) : 'אין תאריכים פנויים'}</div></div>
+      <button class="btn2" onclick="show('date')">שינוי תאריך</button>
+    </div>
+    <div class="chips">${['הכול', 'ללא גלוטן', 'טבעוני'].map(f => `<button class="btn2 ${filter === f ? 'on' : ''}" onclick="filter='${f}';render()">${f}</button>`).join('')}</div>
+    ${list.length ? list.map(c => `
+      <button class="card" onclick="draft.cakeId=${c.id};draft.time=null;show('cake')">
+        <div class="img">תמונה</div>
+        <div><b>${esc(c.name)}</b><span class="muted small">₪${c.price} · ${c.size}</span><br>
+        ${c.tags.map(t => `<span class="tag">${t}</span>`).join(' ')}<span class="small"> נאפית במיוחד בשבילך</span></div>
+      </button>`).join('') : `<div class="empty">אין עוגות שמתאימות לסינון.<br><br><button class="btn2" onclick="filter='הכול';render()">ניקוי הסינון</button></div>`}
+  `;
+}
+
+function dateScreen(v) {
+  header('מתי צריך את העוגה?', "show(null)");
+  const start = addDays(TODAY, -TODAY.getDay()); // Sunday of this week
+  let cells = DAYS.map(d => `<div class="h">${d}</div>`).join('');
+  for (let i = 0; i < 28; i++) {
+    const d = addDays(start, i), s = iso(d);
+    const past = d <= TODAY;
+    const ok = !past && dateAvailable(s);
+    cells += `<button ${ok ? '' : 'disabled'} class="${draft.date === s ? 'on' : ''}" onclick="draft.date='${s}';draft.time=null;show(null)">${d.getDate()}</button>`;
+  }
+  v.innerHTML = `
+    <p class="muted small" style="margin:0">ימים מחוקים סגורים להזמנות או מלאים.</p>
+    <div class="cal">${cells}</div>`;
+}
+
+function cakeScreen(v) {
+  const c = cake(draft.cakeId);
+  header(esc(c.name), "show(null)");
+  const slots = settings.slots.map(t => {
+    const full = slotsTaken(draft.date, t) >= settings.perSlot;
+    return `<button class="btn2 ${draft.time === t ? 'on' : ''}" ${full ? 'disabled' : ''} onclick="draft.time='${t}';render()">${t}${full ? ' מלא' : ''}</button>`;
+  }).join('');
+  v.innerHTML = `
+    <div class="img" style="height:170px;border-radius:12px">תמונה</div>
+    <div class="row between"><span class="title">${esc(c.name)}</span><b>₪${c.price}</b></div>
+    <div class="muted">${esc(c.desc)} · ${c.size}</div>
+    <div class="row between small">
+      <span>אלרגנים: ${c.allergens ? esc(c.allergens) : '<b>יש לשאול אותנו</b>'}</span>
+      <button class="btn2" onclick="chatCakeId=${c.id};go('ask')">יש לי שאלה</button>
+    </div>
+    <label for="msg">ברכה על העוגה</label>
+    <input id="msg" class="field" maxlength="25" placeholder="למשל: מזל טוב דנה" value="${esc(draft.msg)}"
+      oninput="draft.msg=this.value;$('cnt').textContent=this.value.length">
+    <div class="hint">עד 25 תווים · <span id="cnt">${draft.msg.length}</span>/25</div>
+    <label>שעת איסוף · ${fmt(draft.date)}</label>
+    <div class="chips">${slots}</div>
+    <div class="sticky"><button class="btn" ${draft.time ? '' : 'disabled'} onclick="show('summary')">${draft.time ? 'לסיכום' : 'בחרי שעת איסוף'}</button></div>`;
+}
+
+function summaryScreen(v) {
+  const c = cake(draft.cakeId);
+  header('סיכום הזמנה', "show('cake')");
+  v.innerHTML = `
+    <div class="line"><span>עוגה</span><span>${esc(c.name)}</span></div>
+    <div class="line"><span>איסוף</span><span>${fmt(draft.date)} · ${draft.time}</span></div>
+    <div class="line"><span>ברכה</span><span>${draft.msg ? esc(draft.msg) : 'ללא'}</span></div>
+    <div class="line"><b>סה"כ</b><b>₪${c.price}</b></div>
+    <label for="nm">שם</label>
+    <input id="nm" class="field" placeholder="שם מלא" value="${esc(draft.name)}" oninput="draft.name=this.value">
+    <label for="ph">טלפון</label>
+    <input id="ph" class="field" inputmode="tel" placeholder="05X-XXXXXXX" value="${esc(draft.phone)}" oninput="draft.phone=this.value">
+    <div id="err" class="err"></div>
+    <div class="note">תשלום: עדיין לא הוחלט אם משלמים באפליקציה, מקדמה או באיסוף (שאלה פתוחה ב-PRD).</div>
+    <div class="sticky"><button class="btn" onclick="placeOrder()">אישור הזמנה</button></div>`;
+}
+
+function placeOrder() {
+  const phoneOk = /^05\d-?\d{7}$/.test(draft.phone.trim());
+  if (!draft.name.trim() || !phoneOk) { $('err').textContent = !draft.name.trim() ? 'צריך למלא שם.' : 'מספר הטלפון לא תקין.'; return; }
+  if (slotsTaken(draft.date, draft.time) >= settings.perSlot) { toast('השעה הזו התמלאה הרגע. בחרי שעה אחרת.'); draft.time = null; return show('cake'); }
+  lastOrder = { id: nextOrder++, cakeId: draft.cakeId, date: draft.date, time: draft.time, msg: draft.msg, name: draft.name.trim(), phone: draft.phone.trim(), status: 'בהכנה', mine: true, source: 'app' };
+  orders.push(lastOrder);
+  draft.time = null; draft.msg = '';
+  show('done');
+}
+
+function doneScreen(v) {
+  header('ההזמנה התקבלה');
+  const o = lastOrder;
+  v.innerHTML = `
+    <div class="big">✓</div>
+    <div class="title" style="text-align:center">העוגה שלך שמורה</div>
+    <div style="text-align:center">מספר הזמנה <b>#${o.id}</b></div>
+    <div class="line"><span>עוגה</span><span>${esc(cake(o.cakeId).name)}</span></div>
+    <div class="line"><span>איסוף</span><span>${fmt(o.date)} · ${o.time}</span></div>
+    <div class="line"><span>כתובת</span><span>כתובת המאפייה</span></div>
+    <p class="small muted">אישור נשלח לטלפון ${esc(o.phone)}, ותזכורת תישלח בבוקר יום האיסוף.</p>
+    <div class="sticky"><button class="btn" onclick="go('orders')">להזמנות שלי</button></div>`;
+}
+
+function myOrdersScreen(v) {
+  header('ההזמנות שלי');
+  const mine = orders.filter(o => o.mine).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  v.innerHTML = mine.length ? mine.map(o => `
+    <div class="order ${DONE.includes(o.status) ? 'dim' : ''}">
+      <div class="row between"><b>#${o.id} · ${esc(cake(o.cakeId).name)}</b><span class="status">${o.status}</span></div>
+      <div>${fmt(o.date)} · ${o.time}${o.msg ? ` · "${esc(o.msg)}"` : ''}</div>
+    </div>`).join('')
+    : `<div class="empty">עוד אין הזמנות.<br><br><button class="btn2" onclick="go('home')">לבחירת עוגה</button></div>`;
+}
+
+function askScreen(v) {
+  header('שאלות לאופה');
+  const c = chatCakeId ? cake(chatCakeId) : null;
+  const mine = questions.filter(q => q.mine);
+  v.innerHTML = `
+    <div class="chat">
+      <div class="bubble them"><span class="who">Bento.cake</span>היי! אפשר לשאול כאן כל דבר על העוגות. שאלות נפוצות נענות מיד, ואת השאר מעבירים לאופה.</div>
+      ${mine.map(q => `
+        <div class="bubble me">${q.cakeId ? `<span class="who">על ${esc(cake(q.cakeId).name)}</span>` : ''}${esc(q.text)}</div>
+        ${q.answer
+          ? `<div class="bubble them"><span class="who">${q.by === 'bot' ? 'מענה אוטומטי' : 'האופה'}</span>${esc(q.answer)}</div>`
+          : `<div class="bubble them"><span class="who">מענה אוטומטי</span>העברתי את השאלה לאופה. היא תחזור אלייך בקרוב.</div>`}`).join('')}
+    </div>
+    <div class="sticky">
+      ${c ? `<div class="row between small" style="margin-bottom:6px"><span>שאלה על: <b>${esc(c.name)}</b></span><button class="btn2" onclick="chatCakeId=null;render()">כללית</button></div>` : ''}
+      <div class="composer">
+        <input id="q" class="field" placeholder="כתבי שאלה…" onkeydown="if(event.key==='Enter')sendQ()">
+        <button class="btn" style="width:auto;padding:0 16px" onclick="sendQ()">שליחה</button>
+      </div>
+      <div id="qerr" class="err"></div>
+    </div>`;
+  v.scrollTop = v.scrollHeight;
+}
+
+function sendQ() {
+  const text = $('q').value.trim();
+  if (!text) { $('qerr').textContent = 'כתבי שאלה.'; return; }
+  const q = { id: nextQ++, cakeId: chatCakeId, from: draft.name || 'נועה', text, answer: null, by: null, mine: true, askedAt: Date.now() };
+  const sensitive = SENSITIVE.some(w => text.includes(w));
+  const hit = !sensitive && faq.find(f => f.k.some(k => text.includes(k)));
+  if (hit) { q.answer = hit.a; q.by = 'bot'; }
+  questions.push(q);
+  render();
+}
+
+/* ---------------- Owner screens ---------------- */
+function ownerOrdersScreen(v) {
+  header('הזמנות');
+  const dates = [...new Set(orders.map(o => o.date))].sort();
+  if (!dates.includes(ownerDate)) ownerDate = dates[0];
+  const list = orders.filter(o => o.date === ownerDate).sort((a, b) => a.time.localeCompare(b.time));
+  v.innerHTML = `
+    <div class="chips">${dates.map(d => `<button class="btn2 ${d === ownerDate ? 'on' : ''}" onclick="ownerDate='${d}';render()">${fmt(d)}</button>`).join('')}</div>
+    <div class="small muted">${list.length} הזמנות · ${list.filter(o => o.status === 'בהכנה').length} בהכנה</div>
+    ${list.map(o => {
+      const i = STATUSES.indexOf(o.status);
+      return `<div class="order ${DONE.includes(o.status) ? 'dim' : ''}">
+        <div class="row between"><b>${o.time} · ${esc(cake(o.cakeId).name)}</b><span class="status">${o.status}</span></div>
+        <div>${o.msg ? `ברכה: "${esc(o.msg)}"` : 'ללא ברכה'}</div>
+        <div class="small muted">${esc(o.name)} · ${esc(o.phone)} · #${o.id}${o.mine ? ' · חדשה' : ''} · ${o.source === 'app' ? 'דרך האפליקציה' : 'מ-WhatsApp'}</div>
+        ${i >= 0 && i < STATUSES.length - 1 ? `<button class="btn" style="margin-top:4px" onclick="advance(${o.id})">${i === 0 ? 'סמני כמוכנה' : 'סמני כנאספה'}</button>` : ''}
+      </div>`;
+    }).join('')}`;
+}
+
+function advance(id) {
+  const o = orders.find(x => x.id === id);
+  o.status = STATUSES[STATUSES.indexOf(o.status) + 1];
+  toast(o.status === 'מוכנה לאיסוף' ? `נשלחה ל${o.name} הודעה שהעוגה מוכנה` : 'ההזמנה סומנה כנאספה');
+  render();
+}
+
+function hoursScreen(v) {
+  header('ימים ושעות');
+  const blockOptions = []; for (let i = 1; i <= 14; i++) blockOptions.push(iso(addDays(TODAY, i)));
+  v.innerHTML = `
+    <div class="note">המסך הזה לא היה ב-wireframes. הוא נוסף כדי שיהיה מקום לקבוע ימים סגורים ושעות איסוף. אפשר להוריד אותו.</div>
+    <label>ימי עבודה קבועים</label>
+    <div class="chips">${DAY_NAMES.map((d, i) => `<button class="btn2 ${settings.openDays[i] ? 'on' : ''}" onclick="settings.openDays[${i}]=!settings.openDays[${i}];render()">${d}</button>`).join('')}</div>
+    <label>סגירת תאריך מסוים</label>
+    <div class="chips">${blockOptions.map(s => `<button class="btn2 ${settings.blocked.includes(s) ? 'on' : ''}" onclick="toggleBlock('${s}')">${fmt(s)}${settings.blocked.includes(s) ? ' · סגור' : ''}</button>`).join('')}</div>
+    <label>שעות איסוף</label>
+    <div class="chips">${settings.slots.map(t => `<span class="btn2">${t}</span>`).join('')}</div>
+    <div class="row between"><label>כמה עוגות בכל שעת איסוף</label>
+      <span class="stepper"><button onclick="settings.perSlot=Math.max(1,settings.perSlot-1);render()">−</button><span>${settings.perSlot}</span><button onclick="settings.perSlot++;render()">+</button></span>
+    </div>
+    <p class="small muted">השינויים מופיעים מיד אצל הלקוחות.</p>`;
+}
+
+function toggleBlock(s) {
+  const has = orders.some(o => o.date === s && o.status !== 'נאספה');
+  const i = settings.blocked.indexOf(s);
+  if (i >= 0) settings.blocked.splice(i, 1);
+  else { settings.blocked.push(s); if (has) toast('יש הזמנות בתאריך הזה. הן נשארות בתוקף.'); }
+  render();
+}
+
+function inboxScreen(v) {
+  header('שאלות מלקוחות');
+  const open_ = questions.filter(q => !q.answer), done = questions.filter(q => q.answer);
+  v.innerHTML = `
+    <label>מחכות לתשובה (${open_.length})</label>
+    ${open_.length ? open_.map(q => `
+      <div class="order">
+        <div><b>${esc(q.from)}</b>${q.cakeId ? ` · על ${esc(cake(q.cakeId).name)}` : ''}</div>
+        <div>"${esc(q.text)}"</div>
+        <textarea id="a${q.id}" class="field" rows="2" placeholder="כתבי תשובה…"></textarea>
+        <button class="btn" onclick="answer(${q.id})">שלחי תשובה</button>
+      </div>`).join('') : `<div class="empty" style="padding:16px">אין שאלות פתוחות.</div>`}
+    <label>נענו</label>
+    ${done.map(q => `
+      <div class="order dim">
+        <div><b>${esc(q.from)}</b>${q.cakeId ? ` · על ${esc(cake(q.cakeId).name)}` : ''} · ${q.by === 'bot' ? 'מענה אוטומטי' : 'ענית'}</div>
+        <div>"${esc(q.text)}"</div><div>${esc(q.answer)}</div>
+      </div>`).join('')}`;
+}
+
+function metricsScreen(v) {
+  header('יעדים ומדדים');
+  const week = o => o.date >= '2026-11-22' && o.date <= '2026-11-28';
+  const wk = orders.filter(week);
+  const appShare = wk.length ? Math.round(100 * wk.filter(o => o.source === 'app').length / wk.length) : 0;
+  const answered = questions.filter(q => q.answer);
+  const autoShare = answered.length ? Math.round(100 * answered.filter(q => q.by === 'bot').length / answered.length) : 0;
+  const waits = questions.filter(q => q.by === 'owner' && q.waitMin);
+  const avgWait = waits.length ? Math.round(waits.reduce((a, q) => a + q.waitMin, 0) / waits.length) : 0;
+  const ended = wk.filter(o => DONE.includes(o.status));
+  const noShow = ended.length ? Math.round(100 * ended.filter(o => o.status === 'לא נאספה').length / ended.length) : 0;
+  const hrs = m => m >= 60 ? (m / 60).toFixed(1).replace('.0', '') + ' שע\'' : m + ' דק\'';
+  const pct = (cur, base, target) => Math.max(0, Math.min(100, Math.round(100 * (cur - base) / (target - base))));
+
+  const krs = [
+    { id: 'KR1', what: 'הזמנות שנעשות דרך האפליקציה, מתוך כל ההזמנות', base: '0%', target: '70%', cur: appShare + '%', p: pct(appShare, 0, 70),
+      how: 'כל הזמנה נשמרת עם המקור שלה: אפליקציה או WhatsApp' },
+    { id: 'KR2', what: 'שאלות שנענות מיד, בלי שהאופה צריכה לענות', base: '0%', target: '60%', cur: autoShare + '%', p: pct(autoShare, 0, 60),
+      how: 'כל תשובה נשמרת עם מי שענה: מענה אוטומטי או האופה' },
+    { id: 'KR3', what: 'זמן ממוצע עד שהאופה עונה על שאלה שהועברה אליה', base: 'לא ידוע', target: 'עד 2 שע\'', cur: hrs(avgWait), p: avgWait && avgWait <= 120 ? 100 : Math.max(0, Math.round(100 * 120 / (avgWait || 1))),
+      how: 'נשמרים זמן השאלה וזמן התשובה' },
+  ];
+
+  v.innerHTML = `
+    <div class="okr">
+      <div class="obj"><small>Objective · היעד ל-3 החודשים הראשונים</small><b>לקוחות מזמינים עוגת בנטו בלי לחכות לתשובה ב-WhatsApp</b></div>
+      ${krs.map(k => `
+        <div class="kr">
+          <div class="top"><span><span class="id">${k.id}</span> ${k.what}</span></div>
+          <div class="top small"><span>${k.base} ← <b>${k.target}</b></span><span>עכשיו: <b>${k.cur}</b></span></div>
+          <div class="bar"><i style="width:${k.p}%"></i></div>
+          <div class="hint">איך המערכת יודעת: ${k.how}</div>
+        </div>`).join('')}
+    </div>
+    <label>3 מדדים שבודקים כל שבוע (KPIs) · 22.11–28.11</label>
+    <div class="kpis">
+      <div class="kpi"><span class="v">${wk.filter(o => o.source === 'app').length}</span><span class="l">הזמנות דרך האפליקציה השבוע</span></div>
+      <div class="kpi"><span class="v">${pendingQ()}</span><span class="l">שאלות שמחכות לתשובה</span></div>
+      <div class="kpi"><span class="v">${noShow}%</span><span class="l">הזמנות שלא נאספו</span></div>
+    </div>
+    <div class="note">יעדים ונתוני דמו לדוגמה בלבד. נקודות ההתחלה האמיתיות יגיעו מהמספרים של העסק היום, ואז היעדים יתעדכנו.</div>`;
+}
+
+function answer(id) {
+  const t = $('a' + id).value.trim();
+  if (!t) { toast('כתבי תשובה לפני השליחה'); return; }
+  const q = questions.find(x => x.id === id);
+  q.answer = t; q.by = 'owner'; q.waitMin = Math.max(1, Math.round((Date.now() - (q.askedAt || Date.now())) / 60000));
+  toast('התשובה נשלחה ללקוחה');
+  render();
+}
+
+render();
+</script>
+</body>
+</html>

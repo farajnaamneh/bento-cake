@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bento.cake · Wireframes</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px; font-family: sans-serif; color: #000; background: #fff; line-height: 1.4; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  h2 { font-size: 18px; margin: 40px 0 4px; border-bottom: 2px solid #000; padding-bottom: 6px; }
+  .sub { color: #555; margin: 0 0 16px; font-size: 14px; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 18px; font-size: 13px; border: 1px solid #000; padding: 10px 14px; margin-bottom: 8px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .sw { display: inline-block; width: 28px; height: 16px; }
+  .sw.primary { background: #000; }
+  .sw.secondary { border: 1px solid #000; }
+  .sw.assume { border: 1px dashed #000; }
+  .sw.img { border: 1px solid #000; background: linear-gradient(to top left, transparent 47%, #000 49%, #000 51%, transparent 53%), linear-gradient(to top right, transparent 47%, #000 49%, #000 51%, transparent 53%); }
+
+  .flow { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 4px; }
+  .arrow { align-self: center; font-size: 26px; padding: 0 4px; margin-top: 120px; text-decoration: none; color: #000; }
+  .arrow.branch { font-size: 14px; border: 1px dashed #000; padding: 4px 6px; margin-top: 140px; }
+
+  .screen-wrap { width: 270px; scroll-margin-top: 20px; }
+  .meta { min-height: 108px; margin-bottom: 8px; font-size: 13px; }
+  .meta .num { font-weight: bold; font-size: 15px; }
+  .meta p { margin: 4px 0; }
+  .meta b { display: inline-block; min-width: 42px; }
+
+  .phone { border: 2px solid #000; border-radius: 22px; height: 540px; padding: 14px 12px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; overflow: hidden; }
+  .screen-wrap:target .phone { outline: 4px solid #000; outline-offset: 4px; }
+  .bar { display: flex; justify-content: space-between; border-bottom: 1px solid #000; padding-bottom: 6px; font-weight: bold; }
+  .title { font-size: 16px; font-weight: bold; margin: 2px 0; }
+  .muted { color: #666; }
+  .small { font-size: 11px; }
+  .spacer { flex: 1; }
+
+  .btn { display: block; text-align: center; padding: 11px; background: #000; color: #fff; text-decoration: none; font-weight: bold; border-radius: 6px; }
+  .btn2 { display: inline-block; text-align: center; padding: 5px 9px; border: 1px solid #000; color: #000; text-decoration: none; border-radius: 6px; font-size: 12px; background: #fff; }
+  .btn2.on { background: #000; color: #fff; }
+  .btn2.off { border-color: #aaa; color: #aaa; text-decoration: line-through; }
+  .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .between { justify-content: space-between; }
+
+  .img { border: 1px solid #000; background: linear-gradient(to top left, transparent 49.5%, #000 49.6%, #000 50.4%, transparent 50.5%), linear-gradient(to top right, transparent 49.5%, #000 49.6%, #000 50.4%, transparent 50.5%); }
+  .card { border: 1px solid #000; border-radius: 6px; padding: 6px; display: flex; gap: 8px; align-items: center; }
+  .card.soldout { border-color: #aaa; color: #aaa; }
+  .card .img { width: 48px; height: 48px; flex: none; }
+  .card.soldout .img { border-color: #aaa; opacity: .4; }
+  .field { border: 1px solid #000; border-radius: 4px; padding: 7px; color: #888; }
+  .assume { border: 1px dashed #000; padding: 6px; font-size: 11px; }
+  .req { font-size: 10px; color: #666; border-top: 1px solid #ccc; padding-top: 4px; }
+
+  .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; font-size: 12px; }
+  .cal div { border: 1px solid #000; padding: 6px 0; }
+  .cal .h { border: none; font-weight: bold; }
+  .cal .x { color: #aaa; border-color: #aaa; text-decoration: line-through; }
+  .cal .sel { background: #000; color: #fff; }
+
+  .line { display: flex; justify-content: space-between; border-bottom: 1px dotted #000; padding: 4px 0; }
+  .bubble { border: 1px solid #000; border-radius: 10px; padding: 6px 8px; max-width: 85%; }
+  .bubble.me { align-self: flex-start; }
+  .bubble.them { align-self: flex-end; background: #eee; }
+  .order { border: 1px solid #000; border-radius: 6px; padding: 6px; }
+  .order.done { border-color: #aaa; color: #999; }
+  .stepper { display: inline-flex; border: 1px solid #000; border-radius: 4px; }
+  .stepper span { padding: 2px 8px; }
+  .stepper span + span { border-right: 1px solid #000; }
+  .big { font-size: 40px; text-align: center; margin: 10px 0 0; }
+</style>
+</head>
+<body>
+
+<h1>Bento.cake · Wireframes</h1>
+<p class="sub">מבוסס על PRD v1 · זרימה אחת בכל מסך · לחיצה על הכפתור השחור עוברת למסך הבא</p>
+
+<div class="legend">
+  <span><i class="sw primary"></i> הפעולה הראשית של המסך</span>
+  <span><i class="sw secondary"></i> פעולה משנית</span>
+  <span><i class="sw img"></i> מקום לתמונה</span>
+  <span><i class="sw assume"></i> הנחה שעוד לא אושרה ב-PRD</span>
+</div>
+
+<!-- ===================== CUSTOMER FLOW ===================== -->
+<h2>זרימת הלקוחה · נועה מזמינה עוגה</h2>
+<p class="sub">מתאריך ועד הזמנה שמורה. מסך 6 הוא הסתעפות ממסך 3, למי שיש שאלה לפני שהיא מזמינה.</p>
+
+<div class="flow">
+
+  <!-- 1 -->
+  <div class="screen-wrap" id="s1">
+    <div class="meta">
+      <div class="num">1 · בחירת תאריך</div>
+      <p><b>מטרה:</b> לומר מתי היא צריכה את העוגה.</p>
+      <p><b>למה:</b> כמו להסתכל על לוח השנה במקרר לפני שמתכננים.</p>
+    </div>
+    <div class="phone">
+      <div class="bar"><span>Bento.cake</span><span class="muted">☰</span></div>
+      <div class="title">מתי את צריכה את העוגה?</div>
+      <div class="row between"><span class="btn2">‹</span><span>נובמבר 2026</span><span class="btn2">›</span></div>
+      <div class="cal">
+        <div class="h">א</div><div class="h">ב</div><div class="h">ג</div><div class="h">ד</div><div class="h">ה</div><div class="h">ו</div><div class="h">ש</div>
+        <div>22</div><div>23</div><div>24</div><div>25</div><div>26</div><div class="sel">27</div><div class="x">28</div>
+        <div>29</div><div>30</div><div>1</div><div>2</div><div>3</div><div>4</div><div class="x">5</div>
+      </div>
+      <p class="small muted">ימים מחוקים סגורים להזמנות.</p>
+      <div class="spacer"></div>
+      <a class="btn" href="#s2">בחרי עוגה לתאריך הזה</a>
+      <div class="req">FR-5 · FR-8</div>
+    </div>
+  </div>
+
+  <a class="arrow" href="#s2">←</a>
+
+  <!-- 2 -->
+  <div class="screen-wrap" id="s2">
+    <div class="meta">
+      <div class="num">2 · תפריט העוגות</div>
+      <p><b>מטרה:</b> לבחור איזו עוגה להזמין.</p>
+      <p><b>למה:</b> כמו לדפדף בקטלוג של המאפייה: כל עוגה נאפית במיוחד בשבילך.</p>
+    </div>
+    <div class="phone">
+      <div class="bar"><span>Bento.cake</span><span class="muted">☰</span></div>
+      <div class="row between"><span class="title">שישי 27.11</span><a class="btn2" href="#s1">שינוי תאריך</a></div>
+      <div class="row"><span class="btn2 on">הכול</span><span class="btn2">ללא גלוטן</span><span class="btn2">טבעוני</span></div>
+      <div class="card">
+        <div class="img"></div>
+        <div><b>עוגת בנטו שוקולד</b><br><span class="muted">₪ 000 · קוטר 10 ס"מ</span><br>הכנה במיוחד</div>
+      </div>
+      <div class="card">
+        <div class="img"></div>
+        <div><b>עוגת בנטו פירות יער</b><br><span class="muted">₪ 000 · קוטר 10 ס"מ</span><br>הכנה במיוחד</div>
+      </div>
+      <div class="card">
+        <div class="img"></div>
+        <div><b>עוגת בנטו וניל</b><br><span class="muted">₪ 000 · קוטר 10 ס"מ</span><br>הכנה במיוחד</div>
+      </div>
+      <div class="spacer"></div>
+      <a class="btn" href="#s3">בחרי עוגה</a>
+      <div class="req">FR-1 · FR-3</div>
+    </div>
+  </div>
+
+  <a class="arrow" href="#s3">←</a>
+
+  <!-- 3 -->
+  <div class="screen-wrap" id="s3">
+    <div class="meta">
+      <div class="num">3 · העוגה, ברכה ושעת איסוף</div>
+      <p><b>מטרה:</b> להגיד לאופה בדיוק מה היא רוצה.</p>
+      <p><b>למה:</b> כמו למלא פתק הזמנה ולהשאיר אותו על הדלפק.</p>
+    </div>
+    <div class="phone">
+      <div class="bar"><a class="btn2" href="#s2">→ חזרה</a><span>שוקולד</span></div>
+      <div class="img" style="height:110px"></div>
+      <div class="row between"><b>עוגת בנטו שוקולד</b><span>₪ 000</span></div>
+      <div class="row between small"><span class="muted">אלרגנים: יש לשאול אותנו</span><a class="btn2" href="#s6">יש לי שאלה</a></div>
+      <div>ברכה על העוגה</div>
+      <div class="field">מזל טוב דנה</div>
+      <div class="small muted">עד 25 תווים · 11/25</div>
+      <div>שעת איסוף · שישי 27.11</div>
+      <div class="row"><span class="btn2 off">14:00 מלא</span><span class="btn2 on">16:00</span><span class="btn2">18:00</span></div>
+      <div class="spacer"></div>
+      <a class="btn" href="#s4">לסיכום</a>
+      <div class="req">FR-11 · FR-12 · FR-17</div>
+    </div>
+  </div>
+
+  <a class="arrow" href="#s4">←</a>
+
+  <!-- 4 -->
+  <div class="screen-wrap" id="s4">
+    <div class="meta">
+      <div class="num">4 · סיכום ותשלום</div>
+      <p><b>מטרה:</b> לוודא שהכול נכון, ולשריין את העוגה.</p>
+      <p><b>למה:</b> הרגע ליד הקופה: מסתכלים על הקבלה לפני שמשלמים.</p>
+    </div>
+    <div class="phone">
+      <div class="bar"><a class="btn2" href="#s3">→ חזרה</a><span>סיכום</span></div>
+      <div class="line"><span>עוגה</span><span>בנטו שוקולד</span></div>
+      <div class="line"><span>איסוף</span><span>שישי 27.11 · 16:00</span></div>
+      <div class="line"><span>ברכה</span><span>מזל טוב דנה</span></div>
+      <div class="line"><b>סה"כ</b><b>₪ 000</b></div>
+      <div>שם</div>
+      <div class="field">שם מלא</div>
+      <div>טלפון</div>
+      <div class="field">05X-XXXXXXX</div>
+      <div class="assume">תשלום באפליקציה · הנחה, תלוי בשאלה פתוחה 9 (תשלום מלא, מקדמה או באיסוף)</div>
+      <div class="spacer"></div>
+      <a class="btn" href="#s5">אישור הזמנה</a>
+      <div class="req">FR-10 · NFR-7</div>
+    </div>
+  </div>
+
+  <a class="arrow" href="#s5">←</a>
+
+  <!-- 5 -->
+  <div class="screen-wrap" id="s5">
+    <div class="meta">
+      <div class="num">5 · ההזמנה אושרה</div>
+      <p><b>מטרה:</b> לדעת שהעוגה שמורה לה.</p>
+      <p><b>למה:</b> כרטיס עם מספר, כמו בתור במעדנייה: יודעים שהמקום שלך שמור.</p>
+    </div>
+    <div class="phone">
+      <div class="bar"><span>Bento.cake</span><span class="muted">☰</span></div>
+      <div class="big">✓</div>
+      <div class="title" style="text-align:center">העוגה שלך שמורה</div>
+      <div style="text-align:center">מספר הזמנה <b>#0000</b></div>
+      <div class="line"><span>איסוף</span><span>שישי 27.11 · 16:00</span></div>
+      <div class="line"><span>כתובת</span><span>כתובת המאפייה</span></div>
+      <div class="assume">האישור נשלח גם ב-WhatsApp · הנחה (שאלה פתוחה 11)</div>
+      <p class="small">תזכורת תישלח ביום האיסוף בבוקר.</p>
+      <div class="spacer"></div>
+      <a class="btn" href="#s1">חזרה לתפריט</a>
+      <div class="req">FR-13 · FR-14</div>
+    </div>
+  </div>
+
+  <a class="arrow branch" href="#s6">הסתעפות ממסך 3 ←</a>
+
+  <!-- 6 -->
+  <div class="screen-wrap" id="s6">
+    <div class="meta">
+      <div class="num">6 · שאלה על עוגה</div>
+      <p><b>מטרה:</b> לקבל תשובה לפני שהיא מזמינה.</p>
+      <p><b>למה:</b> כמו לשאול את המוכרת מעבר לדלפק.</p>
+    </div>
+    <div class="phone">
+      <div class="bar"><a class="btn2" href="#s3">→ חזרה</a><span>שאלה על שוקולד</span></div>
+      <div class="bubble me">כמה זמן העוגה נשמרת?</div>
+      <div class="bubble them">[תשובה מתוך רשימת השאלות הנפוצות]</div>
+      <div class="bubble me">יש בה אגוזים?</div>
+      <div class="bubble them">העברתי את השאלה לאופה. היא תחזור אלייך בקרוב.</div>
+      <div class="assume">עוזר אוטומטי · הנחה, ייתכן שלא בגרסה 1 (שאלה פתוחה 8)</div>
+      <div class="spacer"></div>
+      <div class="field">כתבי שאלה…</div>
+      <a class="btn" href="#s9">שלחי שאלה</a>
+      <div class="req">FR-17 · FR-18 · FR-19</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===================== OWNER FLOW ===================== -->
+<h2>זרימת בעלת העסק</h2>
+<p class="sub">מה שהיא עושה כאן משפיע ישירות על מה שהלקוחה רואה. הכפתורים מקפיצים למסך של הלקוחה שמושפע.</p>
+
+<div class="flow">
+
+  <!-- 7 -->
+  <div class="screen-wrap" id="s7">
+    <div class="meta">
+      <div class="num">7 · ההזמנות של היום</div>
+      <p><b>מטרה:</b> לדעת מה לאפות ומתי.</p>
+      <p><b>למה:</b> שורת הפתקים מעל הכיריים במטבח של מסעדה.</p>
+    </div>
+    <div class="phone">
+      <div class="bar"><span>ניהול</span><span class="muted">שישי 27.11</span></div>
+      <div class="row"><span class="btn2 on">הזמנות</span><a class="btn2" href="#s9">שאלות (1)</a></div>
+      <div class="order done"><b>10:00</b> · וניל · "יום הולדת שמח"<br>מיכל · מוכנה</div>
+      <div class="order done"><b>12:00</b> · פירות יער · ללא ברכה<br>יוסי · נאספה</div>
+      <div class="order"><b>16:00</b> · שוקולד · "מזל טוב דנה"<br>נועה · בהכנה</div>
+      <div class="order"><b>18:00</b> · שוקולד · "בהצלחה"<br>רון · בהכנה</div>
+      <div class="spacer"></div>
+      <p class="small muted">ההזמנה המסומנת: 16:00 · נועה</p>
+      <a class="btn" href="#s5">סמני כמוכנה</a>
+      <div class="req">FR-15 · FR-16</div>
+    </div>
+  </div>
+
+  <a class="arrow" href="#s9">←</a>
+
+  <!-- 9 -->
+  <div class="screen-wrap" id="s9">
+    <div class="meta">
+      <div class="num">8 · שאלות שמחכות לתשובה</div>
+      <p><b>מטרה:</b> שאף לקוחה לא תישאר בלי תשובה.</p>
+      <p><b>למה:</b> תיבת הדואר ליד הדלת: בודקים אותה, ואף מכתב לא נשאר בה.</p>
+    </div>
+    <div class="phone">
+      <div class="bar"><span>ניהול</span><span class="muted">שאלות</span></div>
+      <div class="row"><a class="btn2" href="#s7">הזמנות</a><span class="btn2 on">שאלות (1)</span></div>
+      <div class="order"><b>נועה</b> · על עוגת שוקולד · לפני 20 דק'<br>"יש בה אגוזים?"</div>
+      <div class="field" style="height:70px">כתבי תשובה…</div>
+      <div class="order done"><b>רון</b> · על עוגת וניל<br>"אפשר בלי סוכר?" · נענתה</div>
+      <p class="small muted">אם אין תשובה תוך 4 שעות, תישלח תזכורת.</p>
+      <div class="spacer"></div>
+      <a class="btn" href="#s6">שלחי תשובה</a>
+      <div class="req">FR-19</div>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>
