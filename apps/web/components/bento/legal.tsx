@@ -34,7 +34,7 @@ export function LegalFooter() {
 /** Visible gap in a draft text: something only the lawyer or the owner can fill in. */
 export function Pending({ children }: { children: ReactNode }) {
   return (
-    <mark className="bg-light-tertiary-container text-light-on-tertiary-container rounded-sm px-gutter-xs">
+    <mark className="bg-light-tertiary-container text-light-on-tertiary-container rounded-sm px-gutter-xs box-decoration-clone">
       [ממתין לבדיקת עורך דין: {children}]
     </mark>
   );
@@ -43,7 +43,7 @@ export function Pending({ children }: { children: ReactNode }) {
 /** Same as Pending, for business details the owner has not decided yet. */
 export function MissingDetail({ children }: { children: ReactNode }) {
   return (
-    <mark className="bg-light-tertiary-container text-light-on-tertiary-container rounded-sm px-gutter-xs">
+    <mark className="bg-light-tertiary-container text-light-on-tertiary-container rounded-sm px-gutter-xs box-decoration-clone">
       [חסר: {children}]
     </mark>
   );
