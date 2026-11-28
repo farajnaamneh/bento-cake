@@ -4,17 +4,28 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "tsx watch src/index.ts",
-    "test": "vitest run --passWithNoTests",
-    "typecheck": "tsc -p tsconfig.json",
-    "lint": "eslint ."
+    "dev": "prisma generate && tsx watch src/index.ts",
+    "test": "prisma generate && vitest run --passWithNoTests",
+    "typecheck": "prisma generate && tsc -p tsconfig.json",
+    "lint": "eslint .",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "db:seed": "prisma db seed",
+    "db:reset": "prisma migrate reset --force && prisma db seed",
+    "db:studio": "prisma studio"
   },
   "dependencies": {
     "@bento/shared": "workspace:*",
-    "express": "5.3.0"
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "express": "5.3.0",
+    "pg": "8.23.1"
   },
   "devDependencies": {
     "@types/express": "5.0.6",
+    "@types/pg": "8.23.1",
+    "prisma": "7.10.1",
     "tsx": "4.23.15"
   }
 }
