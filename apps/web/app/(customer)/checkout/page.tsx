@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ScreenHeader } from "@/components/bento/app-header";
 import { BottomBar } from "@/components/bento/bottom-bar";
@@ -91,7 +92,14 @@ export default function OrderSummaryPage() {
           title="מדיניות ביטולים"
           className="border-light-secondary"
         >
-          ביטול עד {BUSINESS.cancellationHours} שעות לפני שעת האיסוף מזכה בהחזר מלא. לאחר מכן אין החזר.
+          ביטול עד {BUSINESS.cancellationHours} שעות לפני שעת האיסוף מזכה בהחזר מלא. לאחר מכן אין החזר.{" "}
+          <Link href="/cancellation" className="text-light-secondary underline">
+            למדיניות הביטולים
+          </Link>{" "}
+          ·{" "}
+          <Link href="/terms" className="text-light-secondary underline">
+            תנאי השימוש
+          </Link>
         </InfoNote>
       </main>
       <BottomBar>
