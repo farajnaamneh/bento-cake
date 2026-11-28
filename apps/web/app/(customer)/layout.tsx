@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { LegalFooter } from "@/components/bento/legal";
 import { OrderDraftProvider } from "@/components/bento/order-draft";
 import { Screen } from "@/components/bento/screen";
 
@@ -6,7 +7,10 @@ import { Screen } from "@/components/bento/screen";
 export default function CustomerLayout({ children }: { children: ReactNode }) {
   return (
     <OrderDraftProvider>
-      <Screen>{children}</Screen>
+      <Screen>
+        {children}
+        <LegalFooter />
+      </Screen>
     </OrderDraftProvider>
   );
 }
