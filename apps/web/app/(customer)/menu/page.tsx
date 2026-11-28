@@ -1,18 +1,15 @@
-"use client";
-
+import { cakeListResponseSchema } from "@bento/shared";
 import { AppHeader } from "@/components/bento/app-header";
 import { AskWhatsApp } from "@/components/bento/ask-whatsapp";
 import { BrandMark } from "@/components/bento/brand-mark";
-import { ButtonLink } from "@/components/bento/button";
 import { CakeCard } from "@/components/bento/cake-card";
-import { Icon } from "@/components/bento/icon";
-import { useOrderDraft } from "@/components/bento/order-draft";
-import { formatDayLabel } from "@/lib/format";
-import { CAKES } from "@/lib/mock-data";
+import { apiFetch } from "@/lib/api";
+import { PickupDateBanner } from "./pickup-date-banner";
 
-// Diet filter chips from the prototype are v2 (PRD). Diet info stays as a badge on each card.
-export default function CakeCatalogPage() {
-  const { draft } = useOrderDraft();
+// Menu (PRD story 1, FR-1): active cakes from the API, in menu order.
+// Diet filter chips from the prototype are v2 (PRD).
+export default async function CakeCatalogPage() {
+  const { cakes } = await apiFetch("/cakes", cakeListResponseSchema);
 
   return (
     <>
@@ -21,21 +18,18 @@ export default function CakeCatalogPage() {
         <AskWhatsApp />
       </AppHeader>
       <main className="flex-1 px-page-margin py-gutter-md flex flex-col gap-gutter-md">
-        <section className="bg-light-surface-container-low rounded-lg p-gutter-md flex items-center justify-between gap-gutter-md border border-light-outline-variant">
-          <div className="flex flex-col gap-gutter-xs">
-            <span className="font-label text-label-sm text-light-on-surface-variant">איסוף לתאריך</span>
-            <h1 className="font-headline text-headline-md text-light-on-surface">{formatDayLabel(draft.pickupDate)}</h1>
-          </div>
-          <ButtonLink href="/date" variant="outline">
-            <Icon name="calendar_today" className="text-title-md text-light-secondary" />
-            <span>שינוי תאריך</span>
-          </ButtonLink>
-        </section>
-        <section className="grid grid-cols-2 gap-gutter-sm items-stretch">
-          {CAKES.map((cake) => (
-            <CakeCard key={cake.id} cake={cake} variant="menu" />
-          ))}
-        </section>
+        <PickupDateBanner />
+        {cakes.length > 0 ? (
+          <section className="grid grid-cols-2 gap-gutter-sm items-stretch">
+            {cakes.map((cake) => (
+              <CakeCard key={cake.id} cake={cake} variant="menu" />
+            ))}
+          </section>
+        ) : (
+          <p className="font-body text-body-md text-light-on-surface-variant text-center py-gutter-lg">
+            אין כרגע עוגות בתפריט. אפשר לכתוב לנו ב-WhatsApp.
+          </p>
+        )}
       </main>
     </>
   );
