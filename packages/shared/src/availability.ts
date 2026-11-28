@@ -68,7 +68,8 @@ export const CALENDAR_DEFAULT_DAYS = 28;
 export const CALENDAR_MAX_DAYS = 60;
 
 export const calendarQuerySchema = z.object({
-  from: isoDateSchema,
+  /** First date to show. Omitted: today in the business timezone. */
+  from: isoDateSchema.optional(),
   days: z.coerce.number().int().min(1).max(CALENDAR_MAX_DAYS).default(CALENDAR_DEFAULT_DAYS),
 });
 export type CalendarQuery = z.infer<typeof calendarQuerySchema>;
@@ -94,3 +95,18 @@ export const cancellationPolicySchema = z.object({
   cancelDeadline: z.iso.datetime(),
 });
 export type CancellationPolicy = z.infer<typeof cancellationPolicySchema>;
+
+// GET cancellation rule and hold length for one slot, shown on the checkout screen.
+export const pickupPolicyQuerySchema = z.object({
+  date: isoDateSchema,
+  pickupTimeId: z.uuid(),
+});
+export type PickupPolicyQuery = z.infer<typeof pickupPolicyQuerySchema>;
+
+export const pickupPolicyResponseSchema = cancellationPolicySchema.extend({
+  /** business_settings.cancellation_hours, for the rule text. */
+  cancellationHours: z.number().int().nonnegative(),
+  /** business_settings.hold_minutes: how long "לתשלום" keeps the slot. */
+  holdMinutes: z.number().int().positive(),
+});
+export type PickupPolicyResponse = z.infer<typeof pickupPolicyResponseSchema>;
