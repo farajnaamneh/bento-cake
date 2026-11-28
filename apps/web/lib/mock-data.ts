@@ -1,5 +1,6 @@
 // Demo data copied from the Stitch prototype (docs/prototype.html).
 // UI-only step (D-42): stages 3-6 replace this file with API calls.
+// Cake photos: exported from the Stitch project into public/images (the hosted Stitch links are private).
 // Shapes follow the future tables in docs/db-schema.md. Money is in agorot (integer).
 
 export type Cake = {
@@ -52,8 +53,7 @@ export const BUSINESS = {
   greetingMaxLength: 25,
 } as const;
 
-export const HERO_IMAGE =
-  "https://lh3.googleusercontent.com/aida/ALJJyrD826DtRUhaPO8gmAnWdkr4pdR3ISge_40KN4Oil0gs6ydXwffwIIWL8TFZnQbMMGsxmqFK0CxrsEGNZXfJSnD6yaFxPhixt1GZIMj0-BJ9kPMDqAu1fzZ3DnqB0myOkp2knIFXBgABt8MxvpiX0J4qc1yYUL2aOYjd_6FdL7FDbp1YbNYDxwciTj15NkT4BRDCds8xvOEQfD2yQnKFdftaL2bMSlPXb_tbdJWiAX2grEF7hRk";
+export const HERO_IMAGE = "/images/cake_berry.jpg";
 
 export const CAKES: readonly Cake[] = [
   {
@@ -64,8 +64,7 @@ export const CAKES: readonly Cake[] = [
     fullDesc: "שוקולד מריר עשיר עם שכבות קרם גנאש קטיפתי, נאפית במיוחד למועד האיסוף שלך.",
     allergens: "גלוטן, חלב, ביצים",
     priceAgorot: 12000,
-    imageUrl:
-      "https://lh3.googleusercontent.com/aida/ALJJyrAvdz7rKPigGlSaFgh_vM0ub7HpalNK9o8lMWplJUUuXnsa6kDxOf55DHmdK-_TEjJv6HFUeAO9ZVjZm7G7rKa52CR6EoxXkPqKzhmwoSVkOCi4Wn3aVmfeam5t9qKgs5Ve2jYha5MeiP88cXCdq9_IIL5mqKB3U_s76kCqlC7QV2Bh9sC76lTzXTNkGGwFl54ud6tjEnLuSDDtxGz5j3SLS0LGLOEybnbSbQRpK0qx2TLVHxy4sk8VbA",
+    imageUrl: "/images/cake_chocolate.jpg",
     badge: null,
   },
   {
@@ -87,8 +86,7 @@ export const CAKES: readonly Cake[] = [
     fullDesc: "עוגת ספוג וניל מדגסקר קלאסית בציפוי קרם חמאה שוויצרי חלק.",
     allergens: "גלוטן, חלב, ביצים",
     priceAgorot: 11000,
-    imageUrl:
-      "https://lh3.googleusercontent.com/aida/ALJJyrDsiYwAKqw-1ATZMJ547dYPWsxBSaDB3mnSbrsW55uguj6aMycTT1jFcGjexIuESbtHQ6qr0UAou1tnXdUrJlEeEYzWyQcuC5fhcPlj_x1cUmY2mNTyAzhSuIo0_1W6vuKJD0-0EDQ1y-hvv9Y_8d2kX2rDeUMhcW0YgiJi3rzLT5RYJl9avzcNtH4hXHjspHUqFmDu9-IXYujn9rAOygk-M3B7tnXahqcw_k0CpBLZa7LpNrjThA",
+    imageUrl: "/images/cake_vanilla.jpg",
     badge: null,
   },
   {
@@ -99,8 +97,7 @@ export const CAKES: readonly Cake[] = [
     fullDesc: "עוגת שקדים נימוחה עם גנאש שוקולד לבן, נאפית בסביבה נקייה מגלוטן.",
     allergens: "שקדים, חלב, ביצים",
     priceAgorot: 14000,
-    imageUrl:
-      "https://lh3.googleusercontent.com/aida/ALJJyrDUirSZ4lrTIc226r7F2csE3yyu8F6AA-XwZ8XxCpD4dReKCp2vA0H7WDzULQXqigAcwP7ulDqHMfVwJ9TWH0AUi_lVzDTa-G76Oa-Zc6iViFHECuwb_EIxmz5-1ZHrmwqDJGvA__MUgcL0ED_GQxdd9Hn32iYKcUYs03uMCx91DbCX9E8x2bYeGLJTkGiNI1HG8u8KDcnZF1ZiAaU2xQ04aoORS_tbu2XM3gzYgFyLqLrwKTSw432fsaA",
+    imageUrl: "/images/cake_gluten_free.jpg",
     badge: "ללא גלוטן",
   },
   {
@@ -111,14 +108,20 @@ export const CAKES: readonly Cake[] = [
     fullDesc: "עוגת שוקולד עשירה על בסיס קרם קוקוס ושוקולד מריר איכותי, ללא מוצרי חלב וביצים.",
     allergens: "גלוטן, קוקוס",
     priceAgorot: 14000,
-    imageUrl:
-      "https://lh3.googleusercontent.com/aida/ALJJyrB1MLGW6Hut9Ds7eIvWS0NsMkdYV_Hkxam6NFjZQAOlfoOP9sPQZEiIcVbH3p8wcWAKaVaS6F8gBhpGu6-7lV03TThObxNUbJDQdRAhMbtI_0BlFj8JkEChHKLK_lbxwgSTmqrXI1PYz0nq1lW0rRqzC878bXuvGEBfJiwpmF_jbOUFJg_XXXcbiBH2wD02rco5opA1iQ43A52-lsd7a1ODHvq4i_-lJm1NMSKc24Vk7yp1uw",
+    imageUrl: "/images/cake_vegan.jpg",
     badge: "טבעוני",
   },
 ];
 
 export function findCake(id: string): Cake | undefined {
   return CAKES.find((c) => c.id === id);
+}
+
+/** The draft's cake, or the first menu cake if the id is unknown. */
+export function draftCake(id: string): Cake {
+  const cake = findCake(id) ?? CAKES[0];
+  if (!cake) throw new Error("menu is empty");
+  return cake;
 }
 
 /** Three weeks shown by the calendar, starting on a Sunday. */

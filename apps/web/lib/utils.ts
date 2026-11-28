@@ -6,6 +6,7 @@ import { extendTailwindMerge } from "tailwind-merge";
 const twMerge = extendTailwindMerge({
   extend: {
     theme: {
+      font: ["display", "headline", "title", "body", "label", "mono"],
       text: [
         "display-lg",
         "display-lg-mobile",

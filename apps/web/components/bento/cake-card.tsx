@@ -34,7 +34,7 @@ export function CakeCard({ cake, variant }: CakeCardProps) {
         width={400}
         height={isMenu ? 144 : 128}
         sizes="(max-width: 448px) 50vw, 224px"
-        className={cn("w-full object-cover", isMenu ? "h-36" : "h-32")}
+        className={cn("w-full object-cover bg-light-surface-container", isMenu ? "h-36" : "h-32")}
       />
       <div className="p-gutter-sm flex-1 flex flex-col items-center text-center gap-gutter-xs">
         <Title className="font-title text-title-md text-light-on-surface">{cake.name}</Title>
