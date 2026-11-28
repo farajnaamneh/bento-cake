@@ -1,29 +1,28 @@
-"use client";
-
-import { notFound, useParams } from "next/navigation";
-import { useEffect } from "react";
+import { notFound } from "next/navigation";
+import { cakeResponseSchema, type Cake } from "@bento/shared";
 import { ScreenHeader } from "@/components/bento/app-header";
 import { AskWhatsApp } from "@/components/bento/ask-whatsapp";
 import { BottomBar } from "@/components/bento/bottom-bar";
-import { CakeImage } from "@/components/bento/cake-image";
 import { ButtonLink } from "@/components/bento/button";
-import { Field, FieldHint, inputClasses } from "@/components/bento/field";
-import { useOrderDraft } from "@/components/bento/order-draft";
-import { SlotPicker } from "@/components/bento/slot-picker";
-import { formatDayLabel, formatPrice } from "@/lib/format";
-import { BUSINESS, findCake, PICKUP_SLOTS } from "@/lib/mock-data";
-import { cn } from "@/lib/utils";
+import { CakeImage } from "@/components/bento/cake-image";
+import { ApiError, apiFetch } from "@/lib/api";
+import { formatPrice } from "@/lib/format";
+import { CakeOptions } from "./cake-options";
 
-export default function CakeCustomizationPage() {
-  const { id } = useParams<{ id: string }>();
-  const cake = findCake(id);
-  const { draft, update } = useOrderDraft();
+/** The active cake, or null when the API answers 404 (unknown, inactive or malformed id). */
+async function loadCake(id: string): Promise<Cake | null> {
+  try {
+    const { cake } = await apiFetch(`/cakes/${encodeURIComponent(id)}`, cakeResponseSchema);
+    return cake;
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) return null;
+    throw error;
+  }
+}
 
-  // Opening a cake page directly (not from a card) still selects that cake.
-  useEffect(() => {
-    if (cake && draft.cakeId !== cake.id) update({ cakeId: cake.id });
-  }, [cake, draft.cakeId, update]);
-
+export default async function CakeCustomizationPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const cake = await loadCake(id);
   if (!cake) notFound();
   const price = formatPrice(cake.priceAgorot);
 
@@ -46,59 +45,23 @@ export default function CakeCustomizationPage() {
         />
         <section className="flex flex-col gap-gutter-sm">
           <div className="flex items-center justify-between gap-gutter-sm">
-            <h2 className="font-headline text-headline-lg text-light-on-surface">{cake.fullName}</h2>
-            <span className="font-label text-label-sm text-light-on-secondary-container bg-light-secondary-container rounded-full px-gutter-sm py-gutter-xs">
-              קוטר {BUSINESS.cakeDiameter}
+            <h2 className="font-headline text-headline-lg text-light-on-surface">{cake.name}</h2>
+            <span className="font-label text-label-sm text-light-on-secondary-container bg-light-secondary-container rounded-full px-gutter-sm py-gutter-xs shrink-0">
+              {cake.sizeLabel}
             </span>
           </div>
-          <p className="font-body text-body-md text-light-on-surface-variant text-pretty">{cake.fullDesc}</p>
+          <p className="font-body text-body-md text-light-on-surface-variant text-pretty">{cake.description}</p>
           <div className="bg-light-surface-container-low rounded-lg p-gutter-md flex items-center justify-between gap-gutter-sm border border-light-outline-variant">
             <div className="flex flex-col gap-gutter-xs">
               <span className="font-label text-label-md text-light-on-surface">אלרגנים</span>
-              <span className="font-body text-body-md text-light-on-surface-variant">{cake.allergens}</span>
+              <span className="font-body text-body-md text-light-on-surface-variant">
+                {cake.allergens ?? "יש לשאול אותנו"}
+              </span>
             </div>
             <AskWhatsApp />
           </div>
         </section>
-        <section className="flex flex-col gap-gutter-md">
-          <Field label="ברכה על העוגה (אופציונלי)">
-            <input
-              type="text"
-              maxLength={BUSINESS.greetingMaxLength}
-              value={draft.greeting}
-              placeholder="למשל: מזל טוב דנה"
-              onChange={(e) => update({ greeting: e.target.value })}
-              className={inputClasses}
-            />
-            <div className="flex items-center justify-between">
-              <FieldHint>עד {BUSINESS.greetingMaxLength} תווים</FieldHint>
-              <span className="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
-                {draft.greeting.length}/{BUSINESS.greetingMaxLength}
-              </span>
-            </div>
-          </Field>
-          <Field label="הערה לאופה (אופציונלי)">
-            <textarea
-              rows={2}
-              value={draft.note}
-              placeholder="צבע קרם מועדף או בקשה מיוחדת"
-              onChange={(e) => update({ note: e.target.value })}
-              className={cn(inputClasses, "text-body-md")}
-            />
-            <FieldHint className="text-light-error">לא לכתוב כאן מידע רפואי. על אלרגיות שאלו אותנו</FieldHint>
-          </Field>
-        </section>
-        <section className="flex flex-col gap-gutter-sm">
-          <div className="flex items-center justify-between">
-            <h3 className="font-label text-label-lg text-light-on-surface">
-              שעת איסוף · {formatDayLabel(draft.pickupDate)}
-            </h3>
-            <span className="font-label text-label-sm text-light-on-surface-variant">
-              עד {BUSINESS.capacityPerSlot} בשעה
-            </span>
-          </div>
-          <SlotPicker slots={PICKUP_SLOTS} selected={draft.pickupTime} onSelect={(t) => update({ pickupTime: t })} />
-        </section>
+        <CakeOptions cakeId={cake.id} />
       </main>
       <BottomBar>
         <ButtonLink href="/checkout" size="lg" block>

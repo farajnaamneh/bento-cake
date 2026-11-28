@@ -1,16 +1,28 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import type { Cake } from "@/lib/mock-data";
-import { BUSINESS } from "@/lib/mock-data";
 import { formatPrice } from "@/lib/format";
+import { BUSINESS } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
 import { Button } from "./button";
-import { CakeImage } from "./cake-image";
+import { CakeImage, type CakeImageData } from "./cake-image";
 import { useOrderDraft } from "./order-draft";
 
+/**
+ * What a card needs. A menu cake from the API (@bento/shared `Cake`) has `description` and `sizeLabel`.
+ * The home screen still passes demo cakes, which have `shortDesc` and `badge` instead.
+ */
+export type CakeCardData = CakeImageData & {
+  id: string;
+  priceAgorot: number;
+  description?: string;
+  sizeLabel?: string;
+  shortDesc?: string;
+  badge?: string | null;
+};
+
 type CakeCardProps = {
-  cake: Cake;
+  cake: CakeCardData;
   /** "home": compact card on the welcome screen. "menu": menu card with diet badge and size. */
   variant: "home" | "menu";
 };
@@ -20,6 +32,7 @@ export function CakeCard({ cake, variant }: CakeCardProps) {
   const { update } = useOrderDraft();
   const isMenu = variant === "menu";
   const Title = isMenu ? "h2" : "h3";
+  const summary = cake.shortDesc ?? cake.description;
 
   function choose() {
     update({ cakeId: cake.id });
@@ -41,12 +54,12 @@ export function CakeCard({ cake, variant }: CakeCardProps) {
           <span className="inline-flex items-center rounded-full bg-light-secondary-container text-light-on-secondary-container px-gutter-sm py-gutter-xs font-label text-label-sm">
             {cake.badge}
           </span>
-        ) : (
-          <p className="font-label text-label-sm text-light-on-surface-variant">{cake.shortDesc}</p>
-        )}
+        ) : summary ? (
+          <p className="font-label text-label-sm text-light-on-surface-variant line-clamp-2">{summary}</p>
+        ) : null}
         <span className="font-mono text-mono-sm text-light-secondary tabular-nums">
           {formatPrice(cake.priceAgorot)}
-          {isMenu ? ` · ${BUSINESS.cakeDiameter}` : null}
+          {isMenu ? ` · ${cake.sizeLabel ?? BUSINESS.cakeDiameter}` : null}
         </span>
         <Button variant="tonal" size="sm" block={isMenu} onClick={choose} className="mt-auto">
           בחרי עוגה

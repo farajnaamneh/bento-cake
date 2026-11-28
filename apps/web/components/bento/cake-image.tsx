@@ -1,10 +1,12 @@
 import Image from "next/image";
-import type { Cake } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
 import { Icon } from "./icon";
 
+/** What the image needs: works for API cakes (@bento/shared) and the demo data. */
+export type CakeImageData = { name: string; imageUrl: string | null };
+
 type CakeImageProps = {
-  cake: Cake;
+  cake: CakeImageData;
   width: number;
   height: number;
   sizes?: string;
@@ -13,13 +15,13 @@ type CakeImageProps = {
   className: string;
 };
 
-/** Cake photo, or a soft placeholder with a cake icon while the cake has no photo yet. */
+/** Cake photo, or the default image (soft placeholder with a cake icon) when the cake has no photo (story 1). */
 export function CakeImage({ cake, width, height, sizes, priority, className }: CakeImageProps) {
   if (!cake.imageUrl) {
     return (
       <div
         role="img"
-        aria-label={cake.fullName}
+        aria-label={cake.name}
         className={cn("flex items-center justify-center bg-light-surface-container", className)}
       >
         <Icon name="cake" className="text-headline-lg text-light-outline-variant" />
@@ -29,7 +31,7 @@ export function CakeImage({ cake, width, height, sizes, priority, className }: C
   return (
     <Image
       src={cake.imageUrl}
-      alt={cake.fullName}
+      alt={cake.name}
       width={width}
       height={height}
       sizes={sizes}
