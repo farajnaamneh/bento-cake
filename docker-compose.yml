@@ -1,0 +1,28 @@
+# Local PostgreSQL for development (D-43). Production uses Render Postgres.
+# Start: pnpm db:up · Stop (keeps data): pnpm db:down · Logs: pnpm db:logs
+# Credentials come from the root .env (see .env.example). Never commit .env.
+name: bento-cake
+
+services:
+  db:
+    # Same major version as the Render database.
+    image: postgres:17.12-alpine
+    container_name: bento-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB in .env}
+    ports:
+      # Bound to this computer only. 5434 avoids clashing with other local projects.
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - bento-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  bento-pgdata:
