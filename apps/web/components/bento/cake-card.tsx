@@ -1,29 +1,16 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import type { Cake } from "@bento/shared";
 import { formatPrice } from "@/lib/format";
-import { BUSINESS } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
 import { Button } from "./button";
-import { CakeImage, type CakeImageData } from "./cake-image";
+import { CakeImage } from "./cake-image";
 import { useOrderDraft } from "./order-draft";
 
-/**
- * What a card needs. A menu cake from the API (@bento/shared `Cake`) has `description` and `sizeLabel`.
- * The home screen still passes demo cakes, which have `shortDesc` and `badge` instead.
- */
-export type CakeCardData = CakeImageData & {
-  id: string;
-  priceAgorot: number;
-  description?: string;
-  sizeLabel?: string;
-  shortDesc?: string;
-  badge?: string | null;
-};
-
 type CakeCardProps = {
-  cake: CakeCardData;
-  /** "home": compact card on the welcome screen. "menu": menu card with diet badge and size. */
+  cake: Cake;
+  /** "home": compact card on the welcome screen. "menu": menu card with size. */
   variant: "home" | "menu";
 };
 
@@ -32,7 +19,6 @@ export function CakeCard({ cake, variant }: CakeCardProps) {
   const { update } = useOrderDraft();
   const isMenu = variant === "menu";
   const Title = isMenu ? "h2" : "h3";
-  const summary = cake.shortDesc ?? cake.description;
 
   function choose() {
     update({ cakeId: cake.id });
@@ -50,16 +36,12 @@ export function CakeCard({ cake, variant }: CakeCardProps) {
       />
       <div className="p-gutter-sm flex-1 flex flex-col items-center text-center gap-gutter-xs">
         <Title className="font-title text-title-md text-light-on-surface">{cake.name}</Title>
-        {isMenu && cake.badge ? (
-          <span className="inline-flex items-center rounded-full bg-light-secondary-container text-light-on-secondary-container px-gutter-sm py-gutter-xs font-label text-label-sm">
-            {cake.badge}
-          </span>
-        ) : summary ? (
-          <p className="font-label text-label-sm text-light-on-surface-variant line-clamp-2">{summary}</p>
+        {cake.description ? (
+          <p className="font-label text-label-sm text-light-on-surface-variant line-clamp-2">{cake.description}</p>
         ) : null}
         <span className="font-mono text-mono-sm text-light-secondary tabular-nums">
           {formatPrice(cake.priceAgorot)}
-          {isMenu ? ` · ${cake.sizeLabel ?? BUSINESS.cakeDiameter}` : null}
+          {isMenu ? ` · ${cake.sizeLabel}` : null}
         </span>
         <Button variant="tonal" size="sm" block={isMenu} onClick={choose} className="mt-auto">
           בחרי עוגה

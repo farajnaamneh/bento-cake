@@ -1,14 +1,27 @@
 import Image from "next/image";
+import { cakeListResponseSchema, type Cake } from "@bento/shared";
 import Link from "next/link";
 import { AskWhatsApp } from "@/components/bento/ask-whatsapp";
 import { BrandMark } from "@/components/bento/brand-mark";
 import { ButtonLink } from "@/components/bento/button";
 import { CakeCard } from "@/components/bento/cake-card";
-import { BUSINESS, CAKES, HERO_IMAGE } from "@/lib/mock-data";
+import { apiFetch } from "@/lib/api";
+import { BUSINESS, HERO_IMAGE } from "@/lib/mock-data";
 import { whatsappHref } from "@/lib/format";
 
-export default function WelcomePage() {
+/** First menu cakes for the home grid. The home page still renders if the API is down. */
+async function loadFeaturedCakes(): Promise<Cake[]> {
+  try {
+    const { cakes } = await apiFetch("/cakes", cakeListResponseSchema);
+    return cakes.slice(0, 4);
+  } catch {
+    return [];
+  }
+}
+
+export default async function WelcomePage() {
   const questionsHref = whatsappHref();
+  const cakes = await loadFeaturedCakes();
   return (
     <>
       <section className="relative w-full overflow-hidden flex flex-col justify-between gap-gutter-lg pb-gutter-lg">
@@ -70,7 +83,7 @@ export default function WelcomePage() {
           </Link>
         </div>
         <div className="grid grid-cols-2 gap-gutter-sm items-stretch">
-          {CAKES.slice(0, 4).map((cake) => (
+          {cakes.map((cake) => (
             <CakeCard key={cake.id} cake={cake} variant="home" />
           ))}
         </div>
