@@ -1,6 +1,6 @@
 // Demo data copied from the Stitch prototype (docs/prototype.html).
 // UI-only step (D-42): stages 3-6 replace this file with API calls.
-// Cake photos: exported from the Stitch project into public/images (the hosted Stitch links are private).
+// Cake photos: the bakery's own, in public/images. Chocolate, gluten-free and vegan have none yet.
 // Shapes follow the future tables in docs/db-schema.md. Money is in agorot (integer).
 
 export type Cake = {
@@ -11,7 +11,8 @@ export type Cake = {
   fullDesc: string;
   allergens: string;
   priceAgorot: number;
-  imageUrl: string;
+  /** Photo under public/images, or null until the bakery has one (shows a placeholder). */
+  imageUrl: string | null;
   /** Diet badge shown on the menu card. Filtering by it is v2. */
   badge: string | null;
 };
@@ -64,7 +65,7 @@ export const CAKES: readonly Cake[] = [
     fullDesc: "שוקולד מריר עשיר עם שכבות קרם גנאש קטיפתי, נאפית במיוחד למועד האיסוף שלך.",
     allergens: "גלוטן, חלב, ביצים",
     priceAgorot: 12000,
-    imageUrl: "/images/cake_chocolate.jpg",
+    imageUrl: null,
     badge: null,
   },
   {
@@ -97,7 +98,7 @@ export const CAKES: readonly Cake[] = [
     fullDesc: "עוגת שקדים נימוחה עם גנאש שוקולד לבן, נאפית בסביבה נקייה מגלוטן.",
     allergens: "שקדים, חלב, ביצים",
     priceAgorot: 14000,
-    imageUrl: "/images/cake_gluten_free.jpg",
+    imageUrl: null,
     badge: "ללא גלוטן",
   },
   {
@@ -108,7 +109,7 @@ export const CAKES: readonly Cake[] = [
     fullDesc: "עוגת שוקולד עשירה על בסיס קרם קוקוס ושוקולד מריר איכותי, ללא מוצרי חלב וביצים.",
     allergens: "גלוטן, קוקוס",
     priceAgorot: 14000,
-    imageUrl: "/images/cake_vegan.jpg",
+    imageUrl: null,
     badge: "טבעוני",
   },
 ];

@@ -1,9 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { ScreenHeader } from "@/components/bento/app-header";
 import { BottomBar } from "@/components/bento/bottom-bar";
+import { CakeImage } from "@/components/bento/cake-image";
 import { BrandWordmark } from "@/components/bento/brand-mark";
 import { Button } from "@/components/bento/button";
 import { Card } from "@/components/bento/card";
@@ -34,12 +34,11 @@ export default function OrderSummaryPage() {
       <main className="flex-1 px-page-margin py-gutter-lg flex flex-col gap-gutter-lg">
         <Card className="p-gutter-md flex flex-col gap-gutter-sm">
           <header className="flex items-center gap-gutter-md pb-gutter-sm border-b border-light-outline-variant">
-            <Image
-              src={cake.imageUrl}
-              alt={cake.fullName}
+            <CakeImage
+              cake={cake}
               width={128}
               height={128}
-              className="w-16 h-16 rounded-md object-cover shrink-0 bg-light-surface-container"
+              className="w-16 h-16 rounded-md shrink-0"
             />
             <div className="flex-1 min-w-0">
               <h2 className="font-title text-title-md text-light-on-surface">{cake.fullName}</h2>

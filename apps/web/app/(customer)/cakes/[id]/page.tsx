@@ -1,11 +1,11 @@
 "use client";
 
-import Image from "next/image";
 import { notFound, useParams } from "next/navigation";
 import { useEffect } from "react";
 import { ScreenHeader } from "@/components/bento/app-header";
 import { AskWhatsApp } from "@/components/bento/ask-whatsapp";
 import { BottomBar } from "@/components/bento/bottom-bar";
+import { CakeImage } from "@/components/bento/cake-image";
 import { ButtonLink } from "@/components/bento/button";
 import { Field, FieldHint, inputClasses } from "@/components/bento/field";
 import { useOrderDraft } from "@/components/bento/order-draft";
@@ -36,14 +36,13 @@ export default function CakeCustomizationPage() {
         trailing={<span className="font-mono text-title-md text-light-secondary tabular-nums">{price}</span>}
       />
       <main className="flex-1 px-page-margin py-gutter-md flex flex-col gap-gutter-md">
-        <Image
-          src={cake.imageUrl}
-          alt={cake.fullName}
+        <CakeImage
+          cake={cake}
           width={800}
           height={352}
           sizes="448px"
           priority
-          className="w-full h-44 rounded-lg object-cover bg-light-surface-container border border-light-secondary"
+          className="w-full h-44 rounded-lg border border-light-secondary"
         />
         <section className="flex flex-col gap-gutter-sm">
           <div className="flex items-center justify-between gap-gutter-sm">

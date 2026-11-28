@@ -1,12 +1,12 @@
 "use client";
 
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import type { Cake } from "@/lib/mock-data";
 import { BUSINESS } from "@/lib/mock-data";
 import { formatPrice } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Button } from "./button";
+import { CakeImage } from "./cake-image";
 import { useOrderDraft } from "./order-draft";
 
 type CakeCardProps = {
@@ -28,13 +28,12 @@ export function CakeCard({ cake, variant }: CakeCardProps) {
 
   return (
     <article className="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg overflow-hidden flex flex-col">
-      <Image
-        src={cake.imageUrl}
-        alt={cake.fullName}
+      <CakeImage
+        cake={cake}
         width={400}
         height={isMenu ? 144 : 128}
         sizes="(max-width: 448px) 50vw, 224px"
-        className={cn("w-full object-cover bg-light-surface-container", isMenu ? "h-36" : "h-32")}
+        className={cn("w-full", isMenu ? "h-36" : "h-32")}
       />
       <div className="p-gutter-sm flex-1 flex flex-col items-center text-center gap-gutter-xs">
         <Title className="font-title text-title-md text-light-on-surface">{cake.name}</Title>
