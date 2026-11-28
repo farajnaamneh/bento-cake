@@ -6,17 +6,40 @@ import { Button, ButtonLink } from "@/components/bento/button";
 import { Card } from "@/components/bento/card";
 import { Field, FieldHint, inputClasses } from "@/components/bento/field";
 import { Icon } from "@/components/bento/icon";
+import { adminOkResponseSchema } from "@bento/shared";
+import { ApiError, apiFetch } from "@/lib/api";
 import { cn } from "@/lib/utils";
+
+function loginErrorMessage(error: unknown): string {
+  if (error instanceof ApiError && error.status === 401) return "הסיסמה שגויה. נסי שוב.";
+  if (error instanceof ApiError && error.status === 429) return "יותר מדי ניסיונות. נסי שוב בעוד 15 דקות.";
+  return "משהו השתבש. נסי שוב בעוד רגע.";
+}
 
 export default function AdminLoginPage() {
   const router = useRouter();
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  // The API checks ADMIN_PASSWORD and sets the httpOnly session cookie (D-34).
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    // TODO(stage 6): POST the password to the API, which checks ADMIN_PASSWORD and sets an httpOnly cookie.
-    router.push("/admin/orders");
+    setSubmitting(true);
+    setError(null);
+    try {
+      await apiFetch("/admin/login", adminOkResponseSchema, {
+        method: "POST",
+        body: JSON.stringify({ password }),
+      });
+      setPassword("");
+      router.replace("/admin/orders");
+      router.refresh();
+    } catch (err) {
+      setError(loginErrorMessage(err));
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -51,8 +74,13 @@ export default function AdminLoginPage() {
             </div>
             <FieldHint>הכניסה נשמרת בדפדפן באופן מאובטח</FieldHint>
           </Field>
-          <Button type="submit" size="lg" block>
-            כניסה לניהול
+          {error ? (
+            <p role="alert" className="font-body text-body-md text-light-error">
+              {error}
+            </p>
+          ) : null}
+          <Button type="submit" size="lg" block disabled={submitting}>
+            {submitting ? "נכנסת..." : "כניסה לניהול"}
           </Button>
         </form>
       </Card>
