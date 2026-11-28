@@ -1,61 +1,142 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-@custom-variant dark (&:is(.dark *));
+/*
+ * Design tokens from the Stitch prototype (docs/prototype.html).
+ * Token names match the prototype's Tailwind config, so its class names
+ * (bg-light-primary, text-title-md, px-gutter-md, ...) work unchanged.
+ * The prototype is light only.
+ */
+@theme {
+  --color-light-primary: #825152;
+  --color-light-on-primary: #ffffff;
+  --color-light-primary-container: #c48a8b;
+  --color-light-on-primary-container: #4e2527;
+  --color-light-secondary: #745a28;
+  --color-light-on-secondary: #ffffff;
+  --color-light-secondary-container: #ffdb9c;
+  --color-light-on-secondary-container: #795f2c;
+  --color-light-tertiary: #51634e;
+  --color-light-on-tertiary: #ffffff;
+  --color-light-tertiary-container: #8a9e86;
+  --color-light-on-tertiary-container: #243522;
+  --color-light-error: #ba1a1a;
+  --color-light-on-error: #ffffff;
+  --color-light-error-container: #ffdad6;
+  --color-light-on-error-container: #93000a;
+  --color-light-background: #fff8f7;
+  --color-light-on-background: #1f1a1a;
+  --color-light-surface: #fff8f7;
+  --color-light-surface-dim: #e2d8d7;
+  --color-light-surface-bright: #fff8f7;
+  --color-light-surface-container-lowest: #ffffff;
+  --color-light-surface-container-low: #fcf1f0;
+  --color-light-surface-container: #f6ebeb;
+  --color-light-surface-container-high: #f1e6e5;
+  --color-light-surface-container-highest: #ebe0df;
+  --color-light-on-surface: #1f1a1a;
+  --color-light-surface-variant: #f2dedd;
+  --color-light-on-surface-variant: #514343;
+  --color-light-outline: #837373;
+  --color-light-outline-variant: #d6c2c2;
+  --color-light-inverse-surface: #352f2f;
+  --color-light-inverse-on-surface: #f9eeee;
+  --color-light-inverse-primary: #f6b6b7;
 
-/* shadcn/ui theme tokens (neutral base, matches the black-and-white prototype). */
-:root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --radius-sm: 4px;
+  --radius: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 16px;
+  --spacing-gutter-lg: 24px;
+  --spacing-gutter-xl: 32px;
+  --spacing-section: 40px;
+  --spacing-page-margin: 16px;
+
+  /* Font variables are set by next/font in app/layout.tsx. */
+  --font-display: var(--font-frank-ruhl), sans-serif;
+  --font-headline: var(--font-frank-ruhl), sans-serif;
+  --font-title: var(--font-heebo), sans-serif;
+  --font-body: var(--font-heebo), sans-serif;
+  --font-label: var(--font-heebo), sans-serif;
+  --font-mono: var(--font-spline-mono), monospace;
+
+  --text-display-lg: 36px;
+  --text-display-lg--line-height: 42px;
+  --text-display-lg--letter-spacing: -0.5px;
+  --text-display-lg--font-weight: 700;
+  --text-display-lg-mobile: 28px;
+  --text-display-lg-mobile--line-height: 34px;
+  --text-display-lg-mobile--letter-spacing: -0.25px;
+  --text-display-lg-mobile--font-weight: 700;
+  --text-headline-lg: 24px;
+  --text-headline-lg--line-height: 30px;
+  --text-headline-lg--letter-spacing: -0.2px;
+  --text-headline-lg--font-weight: 700;
+  --text-headline-md: 20px;
+  --text-headline-md--line-height: 26px;
+  --text-headline-md--font-weight: 700;
+  --text-title-lg: 18px;
+  --text-title-lg--line-height: 24px;
+  --text-title-lg--font-weight: 600;
+  --text-title-md: 16px;
+  --text-title-md--line-height: 22px;
+  --text-title-md--font-weight: 600;
+  --text-body-lg: 16px;
+  --text-body-lg--line-height: 24px;
+  --text-body-lg--font-weight: 400;
+  --text-body-md: 14px;
+  --text-body-md--line-height: 20px;
+  --text-body-md--font-weight: 400;
+  --text-label-lg: 15px;
+  --text-label-lg--line-height: 20px;
+  --text-label-lg--font-weight: 600;
+  --text-label-md: 13px;
+  --text-label-md--line-height: 18px;
+  --text-label-md--font-weight: 500;
+  --text-label-sm: 12px;
+  --text-label-sm--line-height: 16px;
+  --text-label-sm--font-weight: 500;
+  --text-mono-sm: 12px;
+  --text-mono-sm--line-height: 16px;
+  --text-mono-sm--font-weight: 500;
+
+  --ease-state-change: ease-out;
+  --ease-surface-enter: cubic-bezier(0.2, 0, 0, 1);
+  --ease-surface-exit: cubic-bezier(0.3, 0, 1, 1);
 }
 
-@theme inline {
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
+/* Material Symbols Outlined, loaded in app/layout.tsx. Same rules as the prototype. */
+.material-symbols-outlined {
+  font-family: "Material Symbols Outlined";
+  font-weight: normal;
+  font-style: normal;
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+  letter-spacing: normal;
+  text-transform: none;
+  word-wrap: normal;
+  -webkit-font-feature-settings: "liga";
+  font-feature-settings: "liga";
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-light-outline-variant;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-light-surface text-light-on-surface font-body antialiased;
   }
 }
