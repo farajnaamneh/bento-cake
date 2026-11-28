@@ -9,7 +9,10 @@
       "cache": false,
       "persistent": true
     },
-    "test": {},
+    "test": {
+      "env": ["DATABASE_URL", "TEST_DATABASE_URL"],
+      "passThroughEnv": ["CI"]
+    },
     "typecheck": {},
     "lint": {}
   }

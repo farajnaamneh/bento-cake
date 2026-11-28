@@ -1,0 +1,240 @@
+// Demo data for local development and the admin screen.
+// Matches apps/web/lib/mock-data.ts (cakes, prices, images, pickup times, admin orders).
+// Re-runnable: every row is upserted by a fixed id or a unique key.
+// All names and phone numbers below are invented demo values, not real customers.
+import { toDbDate, toDbTime, type PrismaClient } from "../db";
+
+/** Fixed ids so re-running the seed updates rows instead of adding new ones. */
+const CAKE_IDS = {
+  chocolate: "00000000-0000-4000-8000-000000000001",
+  berry: "00000000-0000-4000-8000-000000000002",
+  vanilla: "00000000-0000-4000-8000-000000000003",
+  glutenFree: "00000000-0000-4000-8000-000000000004",
+  vegan: "00000000-0000-4000-8000-000000000005",
+} as const;
+
+const SIZE_LABEL = 'קוטר 10 ס"מ';
+
+// DEMO: owner must confirm (README open questions) — real prices.
+export const DEMO_CAKES = [
+  {
+    id: CAKE_IDS.chocolate,
+    name: "עוגת בנטו שוקולד",
+    description: "שוקולד מריר עשיר עם שכבות קרם גנאש קטיפתי, נאפית במיוחד למועד האיסוף שלך.",
+    allergens: "גלוטן, חלב, ביצים",
+    priceAgorot: 12000,
+    imageUrl: "/images/cake_chocolate.jpg",
+  },
+  {
+    id: CAKE_IDS.berry,
+    name: "עוגת בנטו פירות יער",
+    description: "עוגת וניל אוורירית עם קרם מסקרפונה עדין ותותי יער טריים.",
+    allergens: "גלוטן, חלב, ביצים",
+    priceAgorot: 13000,
+    imageUrl: "/images/cake_berry.jpg",
+  },
+  {
+    id: CAKE_IDS.vanilla,
+    name: "עוגת בנטו וניל",
+    description: "עוגת ספוג וניל מדגסקר קלאסית בציפוי קרם חמאה שוויצרי חלק.",
+    allergens: "גלוטן, חלב, ביצים",
+    priceAgorot: 11000,
+    imageUrl: "/images/cake_vanilla.jpg",
+  },
+  {
+    id: CAKE_IDS.glutenFree,
+    name: "עוגת בנטו ללא גלוטן",
+    description: "עוגת שקדים נימוחה עם גנאש שוקולד לבן, נאפית בסביבה נקייה מגלוטן.",
+    allergens: "שקדים, חלב, ביצים",
+    priceAgorot: 14000,
+    imageUrl: "/images/cake_gluten_free.jpg",
+  },
+  {
+    id: CAKE_IDS.vegan,
+    name: "עוגת בנטו טבעונית",
+    description: "עוגת שוקולד עשירה על בסיס קרם קוקוס ושוקולד מריר איכותי, ללא מוצרי חלב וביצים.",
+    allergens: "גלוטן, קוקוס",
+    priceAgorot: 14000,
+    imageUrl: "/images/cake_vegan.jpg",
+  },
+] as const;
+
+export const DEMO_SETTINGS = {
+  businessName: "Bento.cake",
+  // DEMO: owner must confirm (README open questions) — the prototype's address.
+  pickupAddress: "דיזנגוף 112, תל אביב",
+  // DEMO: owner must confirm (README open questions) — placeholder, not a real number.
+  ownerPhone: "050-0000000",
+  // DEMO: owner must confirm (README open questions) — minimum preparation time.
+  minPrepHours: 24,
+  // D-03: full refund up to 24 hours before pickup.
+  cancellationHours: 24,
+  // DEMO: owner must confirm (README open questions) — how long a slot is held during payment.
+  holdMinutes: 15,
+  timezone: "Asia/Jerusalem",
+} as const;
+
+// DEMO: owner must confirm (README open questions) — pickup times and capacity, from the prototype.
+export const DEMO_PICKUP_TIMES = ["10:00", "12:00", "14:00", "16:00", "18:00"] as const;
+export const DEMO_CAPACITY_PER_SLOT = 2;
+
+/** 0 = Sunday ... 6 = Saturday. Sunday to Friday open, Saturday closed. */
+export const DEMO_WEEKLY_HOURS = [0, 1, 2, 3, 4, 5, 6].map((day) => ({ dayOfWeek: day, isOpen: day !== 6 }));
+
+// DEMO: a closed Friday from the prototype calendar (Saturdays are closed by weekly_hours).
+export const DEMO_CLOSED_DATES = [{ date: "2026-12-04", reason: "DEMO: יום סגור לדוגמה" }] as const;
+
+type DemoOrder = {
+  orderNumber: number;
+  pickupDate: string;
+  pickupTime: (typeof DEMO_PICKUP_TIMES)[number];
+  cakeId: string;
+  cakeMessage: string | null;
+  customerNote: string | null;
+  customer: { name: string; phone: string };
+  source: "app" | "whatsapp" | "phone";
+  status: "in_preparation" | "ready" | "collected" | "not_collected";
+};
+
+// The first four are ADMIN_ORDERS in mock-data.ts. 1038 and 1042 add the other statuses and sources.
+export const DEMO_ORDERS: readonly DemoOrder[] = [
+  { orderNumber: 1038, pickupDate: "2026-11-25", pickupTime: "18:00", cakeId: CAKE_IDS.vegan, cakeMessage: null, customerNote: null, customer: { name: "רון", phone: "053-6610038" }, source: "phone", status: "not_collected" },
+  { orderNumber: 1039, pickupDate: "2026-11-29", pickupTime: "12:00", cakeId: CAKE_IDS.glutenFree, cakeMessage: "בהצלחה!", customerNote: null, customer: { name: "טל", phone: "054-7120033" }, source: "app", status: "in_preparation" },
+  { orderNumber: 1040, pickupDate: "2026-11-27", pickupTime: "10:00", cakeId: CAKE_IDS.vanilla, cakeMessage: "יום הולדת שמח", customerNote: null, customer: { name: "מיכל", phone: "050-4821001" }, source: "whatsapp", status: "in_preparation" },
+  { orderNumber: 1041, pickupDate: "2026-11-27", pickupTime: "12:00", cakeId: CAKE_IDS.berry, cakeMessage: null, customerNote: "קרם בהיר", customer: { name: "יוסי", phone: "052-8812002" }, source: "app", status: "ready" },
+  { orderNumber: 1042, pickupDate: "2026-11-26", pickupTime: "14:00", cakeId: CAKE_IDS.chocolate, cakeMessage: "מזל טוב", customerNote: null, customer: { name: "שירה", phone: "058-3390042" }, source: "whatsapp", status: "collected" },
+  { orderNumber: 1043, pickupDate: "2026-11-27", pickupTime: "16:00", cakeId: CAKE_IDS.chocolate, cakeMessage: "מזל טוב דנה", customerNote: null, customer: { name: "נועה", phone: "050-4821930" }, source: "app", status: "in_preparation" },
+];
+
+/** Deterministic uuid for the demo hold of an order number, e.g. 1043 -> ...-000000001043. */
+function demoHoldId(orderNumber: number): string {
+  return `00000000-0000-4000-9000-${String(orderNumber).padStart(12, "0")}`;
+}
+
+/** Pickup instant in UTC for a local Asia/Jerusalem date and time (demo timestamps only). */
+function israelInstant(date: string, time: string): Date {
+  // Israel is UTC+2 in winter, when every demo order falls.
+  return new Date(`${date}T${time}:00+02:00`);
+}
+
+const HOUR_MS = 60 * 60 * 1000;
+
+export async function seedDemoData(prisma: PrismaClient): Promise<void> {
+  await prisma.businessSettings.upsert({
+    where: { id: 1 },
+    create: { id: 1, ...DEMO_SETTINGS },
+    update: { ...DEMO_SETTINGS },
+  });
+
+  for (const row of DEMO_WEEKLY_HOURS) {
+    await prisma.weeklyHours.upsert({ where: { dayOfWeek: row.dayOfWeek }, create: row, update: row });
+  }
+
+  const pickupTimeIds = new Map<string, string>();
+  for (const time of DEMO_PICKUP_TIMES) {
+    const data = { startTime: toDbTime(time), capacity: DEMO_CAPACITY_PER_SLOT, isActive: true };
+    const row = await prisma.pickupTime.upsert({ where: { startTime: data.startTime }, create: data, update: data });
+    pickupTimeIds.set(time, row.id);
+  }
+
+  for (const closed of DEMO_CLOSED_DATES) {
+    const date = toDbDate(closed.date);
+    await prisma.closedDate.upsert({ where: { date }, create: { date, reason: closed.reason }, update: { reason: closed.reason } });
+  }
+
+  const cakePrices = new Map<string, number>();
+  for (const [index, cake] of DEMO_CAKES.entries()) {
+    const data = { ...cake, sizeLabel: SIZE_LABEL, isActive: true, sortOrder: index + 1 };
+    await prisma.cake.upsert({ where: { id: cake.id }, create: data, update: data });
+    cakePrices.set(cake.id, cake.priceAgorot);
+  }
+
+  for (const order of DEMO_ORDERS) {
+    await seedOrder(prisma, order, pickupTimeIds, cakePrices);
+  }
+
+  // Seeded order numbers are explicit, so move the sequence past them (next: #1044, as in mock-data.ts).
+  await prisma.$executeRaw`SELECT setval('orders_order_number_seq', GREATEST((SELECT MAX(order_number) FROM orders), 1039))`;
+}
+
+async function seedOrder(
+  prisma: PrismaClient,
+  order: DemoOrder,
+  pickupTimeIds: ReadonlyMap<string, string>,
+  cakePrices: ReadonlyMap<string, number>,
+): Promise<void> {
+  const pickupTimeId = pickupTimeIds.get(order.pickupTime);
+  const priceAgorot = cakePrices.get(order.cakeId);
+  if (!pickupTimeId || priceAgorot === undefined) {
+    throw new Error(`demo order ${order.orderNumber} points to an unknown cake or pickup time`);
+  }
+
+  const customer = await prisma.customer.upsert({
+    where: { phone: order.customer.phone },
+    create: order.customer,
+    update: { name: order.customer.name },
+  });
+
+  const pickupAt = israelInstant(order.pickupDate, order.pickupTime);
+  const createdAt = new Date(pickupAt.getTime() - 48 * HOUR_MS);
+  const pickupDate = toDbDate(order.pickupDate);
+
+  // Orders from the site come from a paid hold. WhatsApp and phone orders are entered by hand (no hold).
+  let holdId: string | null = null;
+  if (order.source === "app") {
+    holdId = demoHoldId(order.orderNumber);
+    const hold = {
+      customerId: customer.id,
+      cakeId: order.cakeId,
+      pickupDate,
+      pickupTimeId,
+      cakeMessage: order.cakeMessage,
+      customerNote: order.customerNote,
+      priceAgorot,
+      termsAcceptedAt: createdAt,
+      status: "converted" as const,
+      expiresAt: new Date(createdAt.getTime() + DEMO_SETTINGS.holdMinutes * 60 * 1000),
+      createdAt,
+    };
+    await prisma.slotHold.upsert({ where: { id: holdId }, create: { id: holdId, ...hold }, update: hold });
+  }
+
+  const data = {
+    customerId: customer.id,
+    cakeId: order.cakeId,
+    holdId,
+    pickupDate,
+    pickupTimeId,
+    pickupTime: toDbTime(order.pickupTime),
+    cakeMessage: order.cakeMessage,
+    customerNote: order.customerNote,
+    priceAgorot,
+    source: order.source,
+    status: order.status,
+    termsAcceptedAt: holdId ? createdAt : null,
+    createdAt,
+    readyAt: order.status === "ready" || order.status === "collected" ? new Date(pickupAt.getTime() - HOUR_MS) : null,
+    collectedAt: order.status === "collected" ? pickupAt : null,
+    notCollectedAt: order.status === "not_collected" ? new Date(pickupAt.getTime() + 24 * HOUR_MS) : null,
+  };
+  const saved = await prisma.order.upsert({
+    where: { orderNumber: order.orderNumber },
+    create: { orderNumber: order.orderNumber, ...data },
+    update: data,
+  });
+
+  if (holdId) {
+    // DEMO: no payment provider chosen yet (README open questions), so provider is "demo".
+    const providerPaymentId = `demo_payment_${order.orderNumber}`;
+    const payment = {
+      holdId,
+      orderId: saved.id,
+      provider: "demo",
+      amountAgorot: priceAgorot,
+      currency: "ILS",
+      status: "succeeded" as const,
+      createdAt,
+    };
+    await prisma.payment.upsert({ where: { providerPaymentId }, create: { providerPaymentId, ...payment }, update: payment });
+  }
+}

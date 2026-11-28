@@ -8,5 +8,9 @@ minimumReleaseAge: 10080
 
 # Install scripts of dependencies stay blocked unless listed here as true.
 # esbuild (via tsx) works without its script: the binary comes from @esbuild/win32-x64.
+# @prisma/engines (vetted): postinstall downloads the Prisma schema-engine binary that `prisma migrate` needs.
+# prisma (vetted): preinstall only prints a warning on an unsupported Node version, so it stays blocked.
 allowBuilds:
   esbuild: false
+  "@prisma/engines": true
+  prisma: false

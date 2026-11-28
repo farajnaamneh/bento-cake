@@ -1,0 +1,273 @@
+// Bento.cake database, v1.0: the 11 tables of docs/db-schema.md chapter 0.
+// Money in agorot (Int, D-23). Timestamps are timestamptz in UTC (D-24). Ids are uuid (D-25).
+// Never edit a migration that already ran: change this file, then add a new migration.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum OrderStatus {
+  in_preparation
+  ready
+  collected
+  not_collected
+  cancelled_refunded
+
+  @@map("order_status")
+}
+
+enum OrderSource {
+  app
+  whatsapp
+  phone
+
+  @@map("order_source")
+}
+
+enum HoldStatus {
+  active
+  converted
+  expired
+  released
+
+  @@map("hold_status")
+}
+
+enum PaymentStatus {
+  pending
+  succeeded
+  failed
+  refunded
+
+  @@map("payment_status")
+}
+
+enum NotificationType {
+  order_confirmation
+  order_ready
+
+  @@map("notification_type")
+}
+
+enum NotificationStatus {
+  scheduled
+  sent
+  failed
+
+  @@map("notification_status")
+}
+
+// ---------- Catalog ----------
+
+model Cake {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String
+  description String
+  sizeLabel   String   @map("size_label")
+  priceAgorot Int      @map("price_agorot")
+  imageUrl    String?  @map("image_url")
+  /// Null = unknown: the site shows "ask us".
+  allergens   String?
+  isActive    Boolean  @default(true) @map("is_active")
+  sortOrder   Int      @default(0) @map("sort_order")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  slotHolds SlotHold[]
+  orders    Order[]
+
+  @@map("cakes")
+}
+
+// ---------- Availability ----------
+
+/// Single row: id is always 1 (CHECK constraint in the init migration).
+model BusinessSettings {
+  id                    Int      @id @default(1) @db.SmallInt
+  businessName          String   @map("business_name")
+  pickupAddress         String   @map("pickup_address")
+  ownerPhone            String   @map("owner_phone")
+  minPrepHours          Int      @map("min_prep_hours")
+  cancellationHours     Int      @map("cancellation_hours")
+  holdMinutes           Int      @map("hold_minutes")
+  /// Used from v1.1 (pickup reminder SMS). Null until then.
+  reminderHoursBefore   Int?     @map("reminder_hours_before")
+  /// Used from v1.1 (questions). Null until then.
+  questionReminderHours Int?     @map("question_reminder_hours")
+  timezone              String   @default("Asia/Jerusalem")
+  updatedAt             DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("business_settings")
+}
+
+/// 0 = Sunday ... 6 = Saturday.
+model WeeklyHours {
+  dayOfWeek Int     @id @map("day_of_week") @db.SmallInt
+  isOpen    Boolean @map("is_open")
+
+  @@map("weekly_hours")
+}
+
+model PickupTime {
+  id        String   @id @default(uuid()) @db.Uuid
+  startTime DateTime @unique @map("start_time") @db.Time(0)
+  capacity  Int
+  isActive  Boolean  @default(true) @map("is_active")
+
+  slotHolds SlotHold[]
+  orders    Order[]
+
+  @@map("pickup_times")
+}
+
+model ClosedDate {
+  date      DateTime @id @db.Date
+  reason    String?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@map("closed_dates")
+}
+
+// ---------- Customers ----------
+
+model Customer {
+  id          String    @id @default(uuid()) @db.Uuid
+  phone       String    @unique
+  name        String
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  lastLoginAt DateTime? @map("last_login_at") @db.Timestamptz
+
+  slotHolds     SlotHold[]
+  orders        Order[]
+  notifications Notification[]
+
+  @@map("customers")
+}
+
+// ---------- Orders and payments ----------
+
+model SlotHold {
+  id              String     @id @default(uuid()) @db.Uuid
+  customerId      String     @map("customer_id") @db.Uuid
+  cakeId          String     @map("cake_id") @db.Uuid
+  pickupDate      DateTime   @map("pickup_date") @db.Date
+  pickupTimeId    String     @map("pickup_time_id") @db.Uuid
+  cakeMessage     String?    @map("cake_message") @db.VarChar(25)
+  customerNote    String?    @map("customer_note")
+  priceAgorot     Int        @map("price_agorot")
+  termsAcceptedAt DateTime   @map("terms_accepted_at") @db.Timestamptz
+  status          HoldStatus @default(active)
+  expiresAt       DateTime   @map("expires_at") @db.Timestamptz
+  createdAt       DateTime   @default(now()) @map("created_at") @db.Timestamptz
+
+  customer   Customer   @relation(fields: [customerId], references: [id])
+  cake       Cake       @relation(fields: [cakeId], references: [id])
+  pickupTime PickupTime @relation(fields: [pickupTimeId], references: [id])
+  order      Order?
+  payments   Payment[]
+
+  @@index([pickupDate, pickupTimeId])
+  @@map("slot_holds")
+}
+
+model Order {
+  id                String      @id @default(uuid()) @db.Uuid
+  /// Shown to the customer (#1043). The sequence starts at 1040 (init migration).
+  orderNumber       Int         @unique @default(autoincrement()) @map("order_number")
+  customerId        String      @map("customer_id") @db.Uuid
+  cakeId            String      @map("cake_id") @db.Uuid
+  /// Null for an order the owner entered by hand (WhatsApp, phone).
+  holdId            String?     @unique @map("hold_id") @db.Uuid
+  pickupDate        DateTime    @map("pickup_date") @db.Date
+  pickupTimeId      String      @map("pickup_time_id") @db.Uuid
+  /// Copy of pickup_times.start_time at creation (D-26).
+  pickupTime        DateTime    @map("pickup_time") @db.Time(0)
+  cakeMessage       String?     @map("cake_message") @db.VarChar(25)
+  customerNote      String?     @map("customer_note")
+  /// Copy of the price at creation (D-26).
+  priceAgorot       Int         @map("price_agorot")
+  source            OrderSource
+  status            OrderStatus @default(in_preparation)
+  termsAcceptedAt   DateTime?   @map("terms_accepted_at") @db.Timestamptz
+  createdAt         DateTime    @default(now()) @map("created_at") @db.Timestamptz
+  readyAt           DateTime?   @map("ready_at") @db.Timestamptz
+  collectedAt       DateTime?   @map("collected_at") @db.Timestamptz
+  notCollectedAt    DateTime?   @map("not_collected_at") @db.Timestamptz
+  /// Used from v1.1 (cancel requests on the site). Null until then.
+  cancelRequestedAt DateTime?   @map("cancel_requested_at") @db.Timestamptz
+  cancelledAt       DateTime?   @map("cancelled_at") @db.Timestamptz
+
+  customer      Customer       @relation(fields: [customerId], references: [id])
+  cake          Cake           @relation(fields: [cakeId], references: [id])
+  hold          SlotHold?      @relation(fields: [holdId], references: [id])
+  pickupTimeRef PickupTime     @relation(fields: [pickupTimeId], references: [id])
+  payment       Payment?
+  notifications Notification[]
+
+  @@index([pickupDate, pickupTimeId])
+  @@map("orders")
+}
+
+/// Only the provider's payment id is stored. Never card details.
+model Payment {
+  id                String        @id @default(uuid()) @db.Uuid
+  holdId            String        @map("hold_id") @db.Uuid
+  orderId           String?       @unique @map("order_id") @db.Uuid
+  provider          String
+  providerPaymentId String        @unique @map("provider_payment_id")
+  amountAgorot      Int           @map("amount_agorot")
+  currency          String        @default("ILS") @db.Char(3)
+  status            PaymentStatus @default(pending)
+  createdAt         DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt         DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+
+  hold  SlotHold @relation(fields: [holdId], references: [id])
+  order Order?   @relation(fields: [orderId], references: [id])
+
+  @@map("payments")
+}
+
+/// Each provider event is handled once, thanks to the unique provider_event_id.
+model WebhookEvent {
+  id              String    @id @default(uuid()) @db.Uuid
+  provider        String
+  providerEventId String    @unique @map("provider_event_id")
+  eventType       String    @map("event_type")
+  /// May contain personal data. Never log it.
+  payload         Json      @db.JsonB
+  receivedAt      DateTime  @default(now()) @map("received_at") @db.Timestamptz
+  processedAt     DateTime? @map("processed_at") @db.Timestamptz
+  error           String?
+
+  @@map("webhook_events")
+}
+
+// ---------- SMS ----------
+
+model Notification {
+  id                String             @id @default(uuid()) @db.Uuid
+  type              NotificationType
+  phone             String
+  customerId        String?            @map("customer_id") @db.Uuid
+  orderId           String?            @map("order_id") @db.Uuid
+  /// SMS text. Never log it.
+  body              String
+  status            NotificationStatus @default(scheduled)
+  scheduledFor      DateTime           @map("scheduled_for") @db.Timestamptz
+  sentAt            DateTime?          @map("sent_at") @db.Timestamptz
+  providerMessageId String?            @map("provider_message_id")
+  error             String?
+  createdAt         DateTime           @default(now()) @map("created_at") @db.Timestamptz
+
+  customer Customer? @relation(fields: [customerId], references: [id])
+  order    Order?    @relation(fields: [orderId], references: [id])
+
+  @@unique([orderId, type])
+  @@map("notifications")
+}
