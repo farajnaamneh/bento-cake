@@ -1,49 +1,132 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import {
+  cakeResponseSchema,
+  createHoldResponseSchema,
+  pickupPolicyResponseSchema,
+  type Cake,
+  type CreateHoldResponse,
+  type PickupPolicyResponse,
+} from "@bento/shared";
 import { ScreenHeader } from "@/components/bento/app-header";
 import { BottomBar } from "@/components/bento/bottom-bar";
-import { CakeImage } from "@/components/bento/cake-image";
 import { BrandWordmark } from "@/components/bento/brand-mark";
-import { Button } from "@/components/bento/button";
+import { Button, ButtonLink } from "@/components/bento/button";
+import { CakeImage } from "@/components/bento/cake-image";
 import { Card } from "@/components/bento/card";
 import { Field, FieldHint, inputClasses } from "@/components/bento/field";
 import { Icon } from "@/components/bento/icon";
 import { InfoNote } from "@/components/bento/info-note";
 import { useOrderDraft } from "@/components/bento/order-draft";
 import { SummaryRow } from "@/components/bento/summary-row";
+import { ApiError, apiFetch } from "@/lib/api";
 import { formatDayLabel, formatPrice } from "@/lib/format";
-import { BUSINESS, DEMO_ORDER_NUMBER, draftCake } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
+import { buildHoldRequest, holdErrorMessage, shouldPickAnotherTime, validateContact, type FieldErrors } from "./hold-request";
+
+type Loaded = { cake: Cake; policy: PickupPolicyResponse } | { error: true };
+type Submit =
+  | { state: "idle" }
+  | { state: "sending" }
+  | { state: "held"; hold: CreateHoldResponse }
+  | { state: "failed"; message: string; pickAgain: boolean };
 
 export default function OrderSummaryPage() {
-  const router = useRouter();
   const { draft, update } = useOrderDraft();
-  const cake = draftCake(draft.cakeId);
-  const price = formatPrice(cake.priceAgorot);
+  const ready = Boolean(draft.cakeId && draft.pickupTimeId);
+  const [loaded, setLoaded] = useState<Loaded | null>(null);
+  const [nonCancellableAccepted, setNonCancellableAccepted] = useState(false);
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [submit, setSubmit] = useState<Submit>({ state: "idle" });
 
-  function pay() {
-    // TODO(stage 5): create a slot hold on the API, then redirect to the payment provider's page.
-    // The order is created only by the provider's webhook, never here (CLAUDE.md).
-    router.push(`/order/${DEMO_ORDER_NUMBER}`);
+  // The cake (name, price) and the cancellation rule come from the API, never from the browser.
+  useEffect(() => {
+    if (!ready) return;
+    let cancelled = false;
+    Promise.all([
+      apiFetch(`/cakes/${encodeURIComponent(draft.cakeId)}`, cakeResponseSchema),
+      apiFetch(
+        `/availability/policy?date=${draft.pickupDate}&pickupTimeId=${draft.pickupTimeId}`,
+        pickupPolicyResponseSchema,
+      ),
+    ])
+      .then(([{ cake }, policy]) => !cancelled && setLoaded({ cake, policy }))
+      .catch(() => !cancelled && setLoaded({ error: true }));
+    return () => {
+      cancelled = true;
+    };
+  }, [ready, draft.cakeId, draft.pickupDate, draft.pickupTimeId]);
+
+  const backHref = draft.cakeId ? `/cakes/${draft.cakeId}` : "/menu";
+
+  if (!ready) {
+    return (
+      <>
+        <ScreenHeader title="סיכום ותשלום" backHref={backHref} trailing={<BrandWordmark />} />
+        <main className="flex-1 px-page-margin py-gutter-lg flex flex-col gap-gutter-lg">
+          <InfoNote icon="info">עוד לא נבחרו עוגה ושעת איסוף.</InfoNote>
+          <ButtonLink href={backHref} size="lg" block>
+            {draft.cakeId ? "לבחירת שעת איסוף" : "לתפריט"}
+          </ButtonLink>
+        </main>
+      </>
+    );
+  }
+
+  const cake = loaded && "cake" in loaded ? loaded.cake : null;
+  const policy = loaded && "policy" in loaded ? loaded.policy : null;
+  const price = cake ? formatPrice(cake.priceAgorot) : "";
+  const mustConfirm = policy?.requiresConfirmation ?? false;
+  const held = submit.state === "held" ? submit.hold : null;
+  const canPay = Boolean(cake && policy) && (!mustConfirm || nonCancellableAccepted) && submit.state !== "sending" && !held;
+
+  async function pay() {
+    const fieldErrors = validateContact(draft);
+    setErrors(fieldErrors);
+    if (Object.keys(fieldErrors).length > 0) return;
+    const body = buildHoldRequest(draft, nonCancellableAccepted);
+    if (!body) {
+      setSubmit({ state: "failed", message: holdErrorMessage(400, "invalid_input"), pickAgain: false });
+      return;
+    }
+    setSubmit({ state: "sending" });
+    try {
+      // Creates a slot hold only. The order is created by the payment provider's webhook, never here.
+      const hold = await apiFetch("/holds", createHoldResponseSchema, { method: "POST", body: JSON.stringify(body) });
+      setSubmit({ state: "held", hold });
+    } catch (error) {
+      const status = error instanceof ApiError ? error.status : 0;
+      const code = error instanceof ApiError ? error.code : "request_failed";
+      setSubmit({ state: "failed", message: holdErrorMessage(status, code), pickAgain: shouldPickAnotherTime(code) });
+    }
   }
 
   return (
     <>
-      <ScreenHeader title="סיכום ותשלום" backHref={`/cakes/${cake.id}`} trailing={<BrandWordmark />} />
+      <ScreenHeader title="סיכום ותשלום" backHref={backHref} trailing={<BrandWordmark />} />
       <main className="flex-1 px-page-margin py-gutter-lg flex flex-col gap-gutter-lg">
-        <Card className="p-gutter-md flex flex-col gap-gutter-sm">
+        {loaded && "error" in loaded ? (
+          <InfoNote icon="error" iconClassName="text-light-error" className="border-light-error">
+            לא הצלחנו לטעון את פרטי ההזמנה. ייתכן שהשעה כבר לא זמינה.{" "}
+            <Link href={backHref} className="text-light-secondary underline">
+              לבחירת שעה
+            </Link>
+          </InfoNote>
+        ) : null}
+        <Card className="p-gutter-md flex flex-col gap-gutter-sm" aria-busy={!cake}>
           <header className="flex items-center gap-gutter-md pb-gutter-sm border-b border-light-outline-variant">
-            <CakeImage
-              cake={cake}
-              width={128}
-              height={128}
-              className="w-16 h-16 rounded-md shrink-0"
-            />
+            {cake ? (
+              <CakeImage cake={cake} width={128} height={128} className="w-16 h-16 rounded-md shrink-0" />
+            ) : (
+              <div className="w-16 h-16 rounded-md shrink-0 bg-light-surface-container" />
+            )}
             <div className="flex-1 min-w-0">
-              <h2 className="font-title text-title-md text-light-on-surface">{cake.fullName}</h2>
-              <p className="font-label text-label-sm text-light-on-surface-variant">קוטר {BUSINESS.cakeDiameter}</p>
+              <h2 className="font-title text-title-md text-light-on-surface">{cake?.name ?? "טוענים…"}</h2>
+              {cake ? (
+                <p className="font-label text-label-sm text-light-on-surface-variant">{cake.sizeLabel}</p>
+              ) : null}
             </div>
             <span className="font-mono text-title-md text-light-on-surface tabular-nums">{price}</span>
           </header>
@@ -52,6 +135,10 @@ export default function OrderSummaryPage() {
               {formatDayLabel(draft.pickupDate)} · {draft.pickupTime}
             </SummaryRow>
             <SummaryRow label="ברכה על העוגה">{draft.greeting ? `"${draft.greeting}"` : "ללא ברכה"}</SummaryRow>
+            <SummaryRow label="הערה לאופה">{draft.note ? draft.note : "ללא הערה"}</SummaryRow>
+            {draft.note ? (
+              <FieldHint className="text-light-error">לא לכתוב כאן מידע רפואי. על אלרגיות שאלו אותנו</FieldHint>
+            ) : null}
             <SummaryRow
               label='סה"כ לתשלום'
               className="pt-gutter-sm border-t border-light-outline-variant"
@@ -69,30 +156,41 @@ export default function OrderSummaryPage() {
               type="text"
               autoComplete="name"
               value={draft.customerName}
+              aria-invalid={Boolean(errors.customerName)}
               onChange={(e) => update({ customerName: e.target.value })}
               className={inputClasses}
             />
+            {errors.customerName ? <FieldHint className="text-light-error">{errors.customerName}</FieldHint> : null}
           </Field>
           <Field label="טלפון ל-SMS אישור">
             <input
               type="tel"
               dir="ltr"
               autoComplete="tel"
+              inputMode="tel"
               value={draft.phone}
+              aria-invalid={Boolean(errors.phone)}
               onChange={(e) => update({ phone: e.target.value })}
               className={cn(inputClasses, "font-mono text-right")}
             />
-            <FieldHint>נשלח אלייך SMS עם פרטי ההזמנה ועדכון כשהעוגה מוכנה</FieldHint>
+            {errors.phone ? (
+              <FieldHint className="text-light-error">{errors.phone}</FieldHint>
+            ) : (
+              <FieldHint>נשלח אלייך SMS עם פרטי ההזמנה ועדכון כשהעוגה מוכנה</FieldHint>
+            )}
           </Field>
         </section>
-        {/* TODO(stage 5): when pickup is under cancellation_hours away, show "לא ניתנת לביטול" and save terms_accepted_at. */}
         <InfoNote
           icon="event_available"
           iconClassName="text-light-secondary"
           title="מדיניות ביטולים"
           className="border-light-secondary"
         >
-          ביטול עד {BUSINESS.cancellationHours} שעות לפני שעת האיסוף מזכה בהחזר מלא. לאחר מכן אין החזר.{" "}
+          {policy ? (
+            <>ביטול עד {policy.cancellationHours} שעות לפני שעת האיסוף מזכה בהחזר מלא. לאחר מכן אין החזר.</>
+          ) : (
+            <>טוענים את כלל הביטול…</>
+          )}{" "}
           <Link href="/cancellation" className="text-light-secondary underline">
             למדיניות הביטולים
           </Link>{" "}
@@ -101,14 +199,49 @@ export default function OrderSummaryPage() {
             תנאי השימוש
           </Link>
         </InfoNote>
+        {mustConfirm ? (
+          <div className="w-full rounded-lg border border-light-error bg-light-surface-container-low p-gutter-md flex flex-col gap-gutter-sm">
+            <div className="flex items-center gap-gutter-sm">
+              <Icon name="warning" className="text-title-md text-light-error" />
+              <h3 className="font-title text-title-md text-light-error">לא ניתנת לביטול</h3>
+            </div>
+            <p className="font-body text-body-md text-light-on-surface-variant">
+              האיסוף בעוד פחות מ-{policy?.cancellationHours} שעות, ולכן אי אפשר לבטל את ההזמנה ולקבל החזר.
+            </p>
+            <label className="flex items-start gap-gutter-sm font-label text-label-md text-light-on-surface">
+              <input
+                type="checkbox"
+                checked={nonCancellableAccepted}
+                onChange={(e) => setNonCancellableAccepted(e.target.checked)}
+                className="mt-1 h-5 w-5 accent-light-primary"
+              />
+              <span>הבנתי שההזמנה לא ניתנת לביטול</span>
+            </label>
+          </div>
+        ) : null}
+        {held ? (
+          <InfoNote icon="schedule" iconClassName="text-light-secondary" className="border-light-secondary" title="השעה נשמרה">
+            השעה נשמרה לך ל-{held.holdMinutes} דקות. התשלום באתר ייפתח בקרוב
+          </InfoNote>
+        ) : null}
+        {submit.state === "failed" ? (
+          <InfoNote icon="error" iconClassName="text-light-error" className="border-light-error">
+            {submit.message}{" "}
+            {submit.pickAgain ? (
+              <Link href={backHref} className="text-light-secondary underline">
+                לבחירת שעה אחרת
+              </Link>
+            ) : null}
+          </InfoNote>
+        ) : null}
       </main>
       <BottomBar>
         <div className="flex items-center justify-center gap-gutter-xs text-light-on-surface-variant">
           <Icon name="lock" className="text-label-lg" />
           <span className="font-label text-label-sm">התשלום מתבצע בדף הסליקה המאובטח של הספק</span>
         </div>
-        <Button size="lg" block onClick={pay}>
-          לתשלום {price}
+        <Button size="lg" block onClick={pay} disabled={!canPay}>
+          {submit.state === "sending" ? "שומרים את השעה…" : `לתשלום ${price}`}
         </Button>
       </BottomBar>
     </>

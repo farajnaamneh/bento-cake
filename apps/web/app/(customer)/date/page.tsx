@@ -56,7 +56,7 @@ export default function DatePickerPage() {
     if (!calendar || page !== 0) return;
     const picked = calendar.days.find((d) => d.date === draft.pickupDate);
     if (picked?.status !== "open" && calendar.firstAvailableDate) {
-      update({ pickupDate: calendar.firstAvailableDate });
+      update({ pickupDate: calendar.firstAvailableDate, pickupTime: "", pickupTimeId: "" });
     }
   }, [calendar, page, draft.pickupDate, update]);
 
@@ -111,7 +111,9 @@ export default function DatePickerPage() {
                   shape="day"
                   state={state}
                   aria-label={reason ? `${formatDayLabel(day.date)}, ${reason}` : formatDayLabel(day.date)}
-                  onClick={() => update({ pickupDate: day.date })}
+                  onClick={() =>
+                    day.date !== draft.pickupDate && update({ pickupDate: day.date, pickupTime: "", pickupTimeId: "" })
+                  }
                 >
                   {dayOfMonth(day.date)}
                 </Choice>
