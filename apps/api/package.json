@@ -5,6 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "prisma generate && tsx watch src/index.ts",
+    "build": "prisma generate",
+    "start": "tsx src/index.ts",
+    "job:run": "tsx src/jobs/run.ts",
     "test": "prisma generate && vitest run --passWithNoTests",
     "typecheck": "prisma generate && tsc -p tsconfig.json",
     "lint": "eslint .",
@@ -20,12 +23,12 @@
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
     "express": "5.3.0",
-    "pg": "8.23.1"
+    "pg": "8.23.1",
+    "prisma": "7.10.1",
+    "tsx": "4.23.15"
   },
   "devDependencies": {
     "@types/express": "5.0.6",
-    "@types/pg": "8.23.1",
-    "prisma": "7.10.1",
-    "tsx": "4.23.15"
+    "@types/pg": "8.23.1"
   }
 }
