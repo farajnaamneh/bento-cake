@@ -1,0 +1,133 @@
+# Render Blueprint for Bento.cake (D-19, D-40). Spec: https://render.com/docs/blueprint-spec
+# Applying this file creates paid resources. Only the user applies it, from the Render dashboard.
+#
+# Shared conventions:
+# - Commands run from the repo root (no rootDir), because pnpm needs the whole workspace.
+# - Node comes from .nvmrc. pnpm comes from "packageManager" in package.json, run through corepack
+#   (`corepack pnpm ...`), so Render's preinstalled pnpm version does not matter.
+# - `--prod=false` keeps devDependencies (TypeScript, Tailwind) even though NODE_ENV=production.
+# - The lockfile is frozen, so minimumReleaseAge and allowBuilds in pnpm-workspace.yaml apply as in CI
+#   (@prisma/engines runs its install script, nothing else does).
+# - All resources share one region, so they can talk over Render's private network.
+
+databases:
+  - name: bento-db
+    # Cheapest paid plan. The free plan is deleted 30 days after creation (+14 days grace).
+    plan: 0.1c-256mb
+    diskSizeGB: 1
+    region: frankfurt
+    postgresMajorVersion: "17" # same major as local Docker and CI (D-43)
+    databaseName: bento
+    user: bento
+    # No access from the internet. The services reach it over the private network.
+    ipAllowList: []
+
+services:
+  # Express API. Paid plan: free instances can't receive private-network traffic
+  # and don't run a pre-deploy command.
+  - type: web
+    name: bento-api
+    runtime: node
+    plan: 0.5c-512mb
+    region: frankfurt
+    buildCommand: corepack pnpm install --frozen-lockfile --prod=false && corepack pnpm --filter api build
+    # Runs once per deploy, before the new version takes traffic. A failed migration stops the deploy.
+    preDeployCommand: corepack pnpm --filter api db:deploy
+    startCommand: corepack pnpm --filter api start
+    healthCheckPath: /health
+    autoDeployTrigger: checksPass
+    buildFilter:
+      paths:
+        - apps/api/**
+        - packages/shared/**
+        - package.json
+        - pnpm-lock.yaml
+        - pnpm-workspace.yaml
+        - .nvmrc
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: COREPACK_ENABLE_DOWNLOAD_PROMPT
+        value: "0"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: bento-db
+          property: connectionString
+      # Asked for once, when the Blueprint is first applied. Never stored in Git.
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ADMIN_SESSION_SECRET
+        generateValue: true
+      # Admin login rate limit: how many proxies to trust in X-Forwarded-For (apps/api/src/admin/session.ts).
+      # 1 = the web reaches this API over the private network (API_HOSTPORT below). Only Render's edge
+      # in front of bento-web adds an entry, and Next's rewrite forwards the header unchanged.
+      # 2 only if bento-web had to call this API's public onrender.com URL instead.
+      - key: ADMIN_TRUSTED_PROXY_HOPS
+        value: "1"
+
+  # Next.js site (customer pages and /admin). Browser calls to /api/* are proxied to bento-api.
+  - type: web
+    name: bento-web
+    runtime: node
+    plan: 0.5c-512mb
+    region: frankfurt
+    # API_HOSTPORT is "bento-api:10000" on the private network. Never point this at the API's public
+    # onrender.com URL: the admin rate limit assumes ADMIN_TRUSTED_PROXY_HOPS=1 (see bento-api). Next reads API_INTERNAL_URL
+    # when it builds the /api rewrite and in server components, so it is set for build and start.
+    buildCommand: >-
+      corepack pnpm install --frozen-lockfile --prod=false &&
+      API_INTERNAL_URL="http://$API_HOSTPORT" corepack pnpm --filter web build
+    startCommand: API_INTERNAL_URL="http://$API_HOSTPORT" corepack pnpm --filter web start
+    # A page that needs no API, so a web deploy doesn't fail while the API restarts.
+    healthCheckPath: /terms
+    autoDeployTrigger: checksPass
+    buildFilter:
+      paths:
+        - apps/web/**
+        - packages/shared/**
+        - package.json
+        - pnpm-lock.yaml
+        - pnpm-workspace.yaml
+        - .nvmrc
+    envVars:
+      - key: COREPACK_ENABLE_DOWNLOAD_PROMPT
+        value: "0"
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
+      - key: API_HOSTPORT
+        fromService:
+          type: web
+          name: bento-api
+          property: hostport
+      # Business WhatsApp number, digits only (FR-12). Empty hides the buttons.
+      # NEXT_PUBLIC_* is baked in at build time: after changing it, redeploy with "Clear build cache & deploy".
+      - key: NEXT_PUBLIC_WHATSAPP_NUMBER
+        sync: false
+
+  # Scheduled jobs (apps/api/src/jobs/run.ts). Schedule is in UTC; every 5 minutes.
+  - type: cron
+    name: bento-jobs
+    runtime: node
+    plan: 0.5c-512mb
+    region: frankfurt
+    schedule: "*/5 * * * *"
+    buildCommand: corepack pnpm install --frozen-lockfile --prod=false && corepack pnpm --filter api build
+    startCommand: corepack pnpm --filter api job:run
+    autoDeployTrigger: checksPass
+    buildFilter:
+      paths:
+        - apps/api/**
+        - packages/shared/**
+        - package.json
+        - pnpm-lock.yaml
+        - pnpm-workspace.yaml
+        - .nvmrc
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: COREPACK_ENABLE_DOWNLOAD_PROMPT
+        value: "0"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: bento-db
+          property: connectionString
