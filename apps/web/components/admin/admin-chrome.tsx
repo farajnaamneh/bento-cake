@@ -2,8 +2,9 @@ import Link from "next/link";
 import { AppHeader } from "@/components/bento/app-header";
 import { Icon } from "@/components/bento/icon";
 import { cn } from "@/lib/utils";
+import { LogoutButton } from "./logout-button";
 
-/** Admin top bar: cake icon + screen title, and a link back to the customer site. */
+/** Admin top bar: cake icon + screen title, a link back to the customer site, and logout. */
 export function AdminHeader({ title }: { title: string }) {
   return (
     <AppHeader>
@@ -11,9 +12,12 @@ export function AdminHeader({ title }: { title: string }) {
         <Icon name="cake" filled className="text-headline-md text-light-primary" />
         <h1 className="font-headline text-headline-md text-light-on-surface">{title}</h1>
       </div>
-      <Link href="/" className="font-label text-label-sm text-light-primary hover:underline">
-        תצוגת לקוחה
-      </Link>
+      <div className="flex items-center gap-gutter-md">
+        <Link href="/" className="font-label text-label-sm text-light-primary hover:underline">
+          תצוגת לקוחה
+        </Link>
+        <LogoutButton />
+      </div>
     </AppHeader>
   );
 }

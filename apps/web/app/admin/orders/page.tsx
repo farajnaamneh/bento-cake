@@ -1,59 +1,39 @@
-"use client";
-
-import { useState } from "react";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { adminOrdersResponseSchema, isoDateSchema } from "@bento/shared";
 import { AdminHeader, AdminNav } from "@/components/admin/admin-chrome";
-import { OrderCard } from "@/components/admin/order-card";
-import { Choice } from "@/components/bento/choice";
-import { formatDayLabel } from "@/lib/format";
-import { ADMIN_DAYS, ADMIN_ORDERS, type AdminOrder, type OrderStatus } from "@/lib/mock-data";
+import { todayInIsrael } from "@/components/admin/admin-days";
+import { OrdersBoard } from "@/components/admin/orders-board";
+import { ApiError, apiFetch } from "@/lib/api";
 
-const NEXT_STATUS: Record<OrderStatus, OrderStatus> = {
-  preparing: "ready",
-  ready: "collected",
-  collected: "collected",
-};
+const ADMIN_COOKIE = "bento_admin";
 
-// TODO(stage 6): load orders for the day from the API and save status changes there.
-export default function AdminOrdersPage() {
-  const [day, setDay] = useState(ADMIN_DAYS[0] ?? "");
-  const [orders, setOrders] = useState<AdminOrder[]>(() => [...ADMIN_ORDERS]);
+type Props = { searchParams: Promise<{ date?: string | string[] }> };
 
-  const dayOrders = orders
-    .filter((o) => o.pickupDate === day)
-    .sort((a, b) => a.pickupTime.localeCompare(b.pickupTime));
-  const preparingCount = dayOrders.filter((o) => o.status === "preparing").length;
+// Orders for one pickup day, loaded on the server with the owner's cookie (PRD story 13).
+// The API checks the session; a 401 sends the owner back to the login screen.
+export default async function AdminOrdersPage({ searchParams }: Props) {
+  const today = todayInIsrael();
+  const { date } = await searchParams;
+  const day = typeof date === "string" && isoDateSchema.safeParse(date).success ? date : today;
 
-  function advance(id: number) {
-    setOrders((list) => list.map((o) => (o.id === id ? { ...o, status: NEXT_STATUS[o.status] } : o)));
+  const token = (await cookies()).get(ADMIN_COOKIE)?.value;
+  if (!token) redirect("/admin/login");
+
+  let data;
+  try {
+    data = await apiFetch(`/admin/orders?date=${day}`, adminOrdersResponseSchema, {
+      headers: { cookie: `${ADMIN_COOKIE}=${encodeURIComponent(token)}` },
+    });
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) redirect("/admin/login");
+    throw error;
   }
 
   return (
     <>
       <AdminHeader title="הזמנות" />
-      <main className="flex-1 px-page-margin py-gutter-md flex flex-col gap-gutter-md">
-        <section className="flex items-center gap-gutter-sm flex-wrap">
-          {ADMIN_DAYS.map((d) => (
-            <Choice key={d} shape="chip" state={d === day ? "selected" : "idle"} onClick={() => setDay(d)}>
-              {formatDayLabel(d, " ")}
-            </Choice>
-          ))}
-        </section>
-        <div className="flex items-center justify-between">
-          <span className="font-label text-label-md text-light-on-surface-variant">
-            {dayOrders.length} הזמנות · {preparingCount} בהכנה
-          </span>
-          <span className="font-label text-label-sm text-light-on-surface-variant">ממוין לפי שעת איסוף</span>
-        </div>
-        <section className="flex flex-col gap-gutter-md">
-          {dayOrders.length === 0 ? (
-            <div className="bg-light-surface-container-low border border-light-outline-variant rounded-lg p-gutter-lg text-center font-body text-body-md text-light-on-surface-variant">
-              אין הזמנות ליום זה כרגע.
-            </div>
-          ) : (
-            dayOrders.map((order) => <OrderCard key={order.id} order={order} onAdvance={advance} />)
-          )}
-        </section>
-      </main>
+      <OrdersBoard key={data.date} today={today} initial={data} />
       <AdminNav active="/admin/orders" />
     </>
   );
