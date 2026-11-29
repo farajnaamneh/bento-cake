@@ -92,6 +92,10 @@ services:
           type: web
           name: bento-api
           property: hostport
+      # Business WhatsApp number, digits only (FR-12). Empty hides the buttons.
+      # NEXT_PUBLIC_* is baked in at build time: after changing it, redeploy with "Clear build cache & deploy".
+      - key: NEXT_PUBLIC_WHATSAPP_NUMBER
+        sync: false
 
   # Scheduled jobs (apps/api/src/jobs/run.ts). Schedule is in UTC; every 5 minutes.
   - type: cron
