@@ -58,6 +58,12 @@ services:
         sync: false
       - key: ADMIN_SESSION_SECRET
         generateValue: true
+      # Admin login rate limit: how many proxies to trust in X-Forwarded-For (apps/api/src/admin/session.ts).
+      # 1 = the web reaches this API over the private network (API_HOSTPORT below). Only Render's edge
+      # in front of bento-web adds an entry, and Next's rewrite forwards the header unchanged.
+      # 2 only if bento-web had to call this API's public onrender.com URL instead.
+      - key: ADMIN_TRUSTED_PROXY_HOPS
+        value: "1"
 
   # Next.js site (customer pages and /admin). Browser calls to /api/* are proxied to bento-api.
   - type: web
@@ -65,7 +71,8 @@ services:
     runtime: node
     plan: 0.5c-512mb
     region: frankfurt
-    # API_HOSTPORT is "bento-api:10000" on the private network. Next reads API_INTERNAL_URL
+    # API_HOSTPORT is "bento-api:10000" on the private network. Never point this at the API's public
+    # onrender.com URL: the admin rate limit assumes ADMIN_TRUSTED_PROXY_HOPS=1 (see bento-api). Next reads API_INTERNAL_URL
     # when it builds the /api rewrite and in server components, so it is set for build and start.
     buildCommand: >-
       corepack pnpm install --frozen-lockfile --prod=false &&
