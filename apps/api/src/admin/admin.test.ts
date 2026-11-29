@@ -9,6 +9,7 @@ import { seedDemoData } from "../seed/demo-seed";
 import { testDatabaseUrl } from "../test/test-db";
 import {
   ADMIN_COOKIE,
+  LOGIN_GLOBAL_MAX_FAILURES,
   LOGIN_MAX_FAILURES,
   SESSION_TTL_MS,
   createSessionToken,
@@ -31,12 +32,13 @@ describe.skipIf(!url)("/api/admin", () => {
   const orderIds: Record<"late" | "early" | "noon", string> = { late: "", early: "", noon: "" };
 
   async function call(path: string, init: RequestInit & { auth?: string | null } = {}) {
-    const { auth = cookie, ...rest } = init;
+    const { auth = cookie, headers, ...rest } = init;
     return fetch(`${base}/api/admin${path}`, {
       ...rest,
       headers: {
         "content-type": "application/json",
         ...(auth ? { cookie: `${ADMIN_COOKIE}=${auth}` } : {}),
+        ...(headers as Record<string, string> | undefined),
       },
     });
   }
@@ -147,6 +149,40 @@ describe.skipIf(!url)("/api/admin", () => {
       }
       const res = await call("/login", { method: "POST", auth: null, body: JSON.stringify({ password: PASSWORD }) });
       expect(res.status).toBe(429);
+    });
+
+    async function loginFrom(forwardedFor: string, password: string) {
+      return call("/login", {
+        method: "POST",
+        auth: null,
+        headers: { "x-forwarded-for": forwardedFor },
+        body: JSON.stringify({ password }),
+      });
+    }
+
+    it("keeps a separate count per client behind the proxy, so one attacker does not lock out the owner", async () => {
+      for (let i = 0; i < LOGIN_MAX_FAILURES; i++) {
+        expect((await loginFrom("203.0.113.66", "nope")).status).toBe(401);
+      }
+      expect((await loginFrom("203.0.113.66", PASSWORD)).status).toBe(429);
+      expect((await loginFrom("198.51.100.20", PASSWORD)).status).toBe(200);
+    });
+
+    it("does not let a client escape its count with made-up X-Forwarded-For entries", async () => {
+      for (let i = 0; i < LOGIN_MAX_FAILURES; i++) {
+        expect((await loginFrom(`10.9.9.${i}, 203.0.113.77`, "nope")).status).toBe(401);
+      }
+      expect((await loginFrom("1.1.1.1, 203.0.113.77", PASSWORD)).status).toBe(429);
+    });
+
+    it(`blocks everyone after ${LOGIN_GLOBAL_MAX_FAILURES} failures in the window, from any mix of clients`, async () => {
+      const clients = LOGIN_GLOBAL_MAX_FAILURES / LOGIN_MAX_FAILURES;
+      for (let c = 0; c < clients; c++) {
+        for (let i = 0; i < LOGIN_MAX_FAILURES; i++) {
+          expect((await loginFrom(`192.0.2.${c}`, "nope")).status).toBe(401);
+        }
+      }
+      expect((await loginFrom("198.51.100.99", PASSWORD)).status).toBe(429);
     });
 
     it("logout clears the cookie", async () => {
