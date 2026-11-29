@@ -3,3 +3,4 @@ export * from "./health";
 export * from "./availability";
 export * from "./cakes";
 export * from "./admin";
+export * from "./holds";

@@ -7,7 +7,10 @@ import { DEMO_DRAFT } from "@/lib/mock-data";
 export type OrderDraft = {
   pickupDate: string;
   cakeId: string;
+  /** "HH:MM", for display. */
   pickupTime: string;
+  /** pickup_times.id of the chosen time; empty until one is picked. */
+  pickupTimeId: string;
   greeting: string;
   note: string;
   customerName: string;
@@ -22,8 +25,18 @@ type OrderDraftContextValue = {
 const OrderDraftContext = createContext<OrderDraftContextValue | null>(null);
 
 export function OrderDraftProvider({ children }: { children: ReactNode }) {
-  // UI-only step: starts from the prototype's demo values. Stage 5 starts empty.
-  const [draft, setDraft] = useState<OrderDraft>({ ...DEMO_DRAFT });
+  // Starts empty, except the demo pickup date: the date page replaces it with the first
+  // available date, and the menu banner needs a date to show.
+  const [draft, setDraft] = useState<OrderDraft>({
+    pickupDate: DEMO_DRAFT.pickupDate,
+    cakeId: "",
+    pickupTime: "",
+    pickupTimeId: "",
+    greeting: "",
+    note: "",
+    customerName: "",
+    phone: "",
+  });
   const update = useCallback((patch: Partial<OrderDraft>) => setDraft((d) => ({ ...d, ...patch })), []);
   const value = useMemo(() => ({ draft, update }), [draft, update]);
   return <OrderDraftContext.Provider value={value}>{children}</OrderDraftContext.Provider>;
