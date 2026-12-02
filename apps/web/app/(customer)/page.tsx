@@ -5,7 +5,10 @@ import { AskWhatsApp } from "@/components/bento/ask-whatsapp";
 import { BrandMark } from "@/components/bento/brand-mark";
 import { ButtonLink } from "@/components/bento/button";
 import { CakeCard } from "@/components/bento/cake-card";
+import { Icon } from "@/components/bento/icon";
+import { HOW_TO_CANCEL_ID } from "@/components/bento/legal";
 import { apiFetch } from "@/lib/api";
+import { BUSINESS_DETAILS } from "@/lib/business";
 import { BUSINESS, HERO_IMAGE } from "@/lib/mock-data";
 import { whatsappHref } from "@/lib/format";
 
@@ -90,8 +93,17 @@ export default async function WelcomePage() {
       </main>
       <footer className="mt-auto px-page-margin py-gutter-md border-t border-light-outline-variant flex items-center justify-between gap-gutter-sm font-label text-label-sm text-light-on-surface-variant">
         <span>
-          קוטר {BUSINESS.cakeDiameter} · {BUSINESS.addressShort}
+          קוטר {BUSINESS.cakeDiameter}
+          {BUSINESS_DETAILS.pickupAddressShort ? ` · ${BUSINESS_DETAILS.pickupAddressShort}` : null}
         </span>
+        {/* Dedicated, prominent cancellation link on the home page (Consumer Protection Law s.14I). */}
+        <Link
+          href={`/cancellation#${HOW_TO_CANCEL_ID}`}
+          className="inline-flex items-center gap-gutter-xs font-label text-label-md text-light-secondary underline"
+        >
+          <Icon name="event_busy" className="text-title-md" />
+          ביטול הזמנה
+        </Link>
       </footer>
     </>
   );

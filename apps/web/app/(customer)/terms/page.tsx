@@ -94,7 +94,11 @@ export default function TermsPage() {
 
       <LegalSection title="נגישות">
         <p>
-          <Pending>אילו דרישות נגישות חלות על האתר, והצהרת נגישות עם פרטי רכז נגישות</Pending>
+          פרטים על נגישות האתר ודרכי פנייה ב
+          <Link href="/accessibility" className="text-light-secondary underline">
+            הצהרת הנגישות
+          </Link>
+          .
         </p>
       </LegalSection>
 

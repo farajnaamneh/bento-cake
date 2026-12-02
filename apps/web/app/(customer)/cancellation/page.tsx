@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AskWhatsApp } from "@/components/bento/ask-whatsapp";
-import { LegalPage, LegalSection, MissingDetail, Pending } from "@/components/bento/legal";
+import { HOW_TO_CANCEL_ID, LegalPage, LegalSection, MissingDetail, Pending } from "@/components/bento/legal";
 import { BUSINESS } from "@/lib/mock-data";
 
 export const metadata: Metadata = { title: "מדיניות ביטולים · Bento.cake" };
@@ -41,7 +41,7 @@ export default function CancellationPage() {
         </p>
       </LegalSection>
 
-      <LegalSection title="איך מבטלים">
+      <LegalSection title="איך מבטלים" id={HOW_TO_CANCEL_ID}>
         <p>
           כרגע מבטלים בפנייה אלינו. כתבו לנו את מספר ההזמנה שקיבלתם ב-SMS, ואנחנו נאשר את הביטול.
         </p>

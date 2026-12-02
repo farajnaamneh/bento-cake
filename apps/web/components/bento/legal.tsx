@@ -11,7 +11,11 @@ export const LEGAL_LINKS = [
   { href: "/terms", label: "תנאי שימוש" },
   { href: "/privacy", label: "מדיניות פרטיות" },
   { href: "/cancellation", label: "מדיניות ביטולים" },
+  { href: "/accessibility", label: "הצהרת נגישות" },
 ] as const;
+
+/** Anchor of the "how to cancel" section, linked from the home page (Consumer Protection Law s.14I). */
+export const HOW_TO_CANCEL_ID = "how-to-cancel";
 
 /** Thin footer with the legal links, rendered under every customer screen. */
 export function LegalFooter() {
@@ -49,9 +53,9 @@ export function MissingDetail({ children }: { children: ReactNode }) {
   );
 }
 
-export function LegalSection({ title, children }: { title: string; children: ReactNode }) {
+export function LegalSection({ title, id, children }: { title: string; id?: string; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-gutter-sm">
+    <section id={id} className="flex flex-col gap-gutter-sm scroll-mt-gutter-lg">
       <h2 className="font-title text-title-md text-light-on-surface">{title}</h2>
       <div className="flex flex-col gap-gutter-sm font-body text-body-md text-light-on-surface-variant text-pretty [&_ul]:list-disc [&_ul]:ps-gutter-lg [&_ul]:flex [&_ul]:flex-col [&_ul]:gap-gutter-xs">
         {children}
