@@ -8,7 +8,7 @@ import { InfoNote } from "@/components/bento/info-note";
 import { useOrderDraft } from "@/components/bento/order-draft";
 import { SlotPicker } from "@/components/bento/slot-picker";
 import { apiFetch } from "@/lib/api";
-import { formatDayLabel } from "@/lib/format";
+import { pickupDateLabel } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { pickerSlots } from "./slots";
 
@@ -27,6 +27,7 @@ export function CakeOptions({ cakeId }: { cakeId: string }) {
   }, [cakeId, draft.cakeId, update]);
 
   useEffect(() => {
+    if (!date) return;
     let cancelled = false;
     apiFetch(`/availability/slots?date=${date}`, slotsForDateResponseSchema)
       .then((slots) => !cancelled && setLoaded({ date, slots }))
@@ -84,12 +85,14 @@ export function CakeOptions({ cakeId }: { cakeId: string }) {
       </section>
       <section className="flex flex-col gap-gutter-sm">
         <div className="flex items-center justify-between gap-gutter-sm">
-          <h3 className="font-label text-label-lg text-light-on-surface">שעת איסוף · {formatDayLabel(date)}</h3>
+          <h3 className="font-label text-label-lg text-light-on-surface">שעת איסוף · {pickupDateLabel(date)}</h3>
           <ButtonLink href="/date" variant="outline" size="xs">
             שינוי תאריך
           </ButtonLink>
         </div>
-        {!current ? (
+        {!date ? (
+          <InfoNote icon="info">בחרי תאריך איסוף כדי לראות שעות פנויות.</InfoNote>
+        ) : !current ? (
           <p className="font-body text-body-md text-light-on-surface-variant">טוענים שעות…</p>
         ) : "error" in current ? (
           <InfoNote icon="error" iconClassName="text-light-error" className="border-light-error">
