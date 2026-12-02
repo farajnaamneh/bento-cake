@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LegalPage, LegalSection, MissingDetail, Pending } from "@/components/bento/legal";
+import { BusinessDetail, LegalPage, LegalSection, Pending } from "@/components/bento/legal";
 
 export const metadata: Metadata = { title: "תנאי שימוש · Bento.cake" };
 
@@ -13,8 +13,10 @@ export default function TermsPage() {
       <LegalSection title="מי אנחנו">
         <p>
           Bento.cake היא מאפייה של עוגות בנטו אישיות, שמופעלת בידי{" "}
-          <MissingDetail>השם המשפטי של העסק ומספר עוסק או ח.פ.</MissingDetail>, בכתובת{" "}
-          <MissingDetail>כתובת העסק</MissingDetail>. טלפון: <MissingDetail>מספר הטלפון של העסק</MissingDetail>.
+          <BusinessDetail field="legalName" missing="השם המשפטי של העסק" /> (ח.פ. או עוסק מורשה:{" "}
+          <BusinessDetail field="registrationNumber" missing="מספר עוסק או ח.פ." />), בכתובת{" "}
+          <BusinessDetail field="businessAddress" missing="כתובת העסק" />. טלפון:{" "}
+          <BusinessDetail field="phone" missing="מספר הטלפון של העסק" />.
         </p>
         <p>הנוסח פונה בלשון נקבה מטעמי נוחות, ומתייחס לכל המינים.</p>
       </LegalSection>
@@ -45,7 +47,8 @@ export default function TermsPage() {
 
       <LegalSection title="איסוף">
         <p>
-          העוגות נמסרות באיסוף עצמי בלבד, בתאריך ובשעה שבחרת, בכתובת <MissingDetail>כתובת האיסוף</MissingDetail>.
+          העוגות נמסרות באיסוף עצמי בלבד, בתאריך ובשעה שבחרת, בכתובת{" "}
+          <BusinessDetail field="pickupAddress" missing="כתובת האיסוף" />.
           אין משלוחים.
         </p>
         <p>
@@ -116,8 +119,8 @@ export default function TermsPage() {
 
       <LegalSection title="יצירת קשר ותלונות">
         <p>
-          טלפון: <MissingDetail>מספר הטלפון של העסק</MissingDetail> · דוא&quot;ל:{" "}
-          <MissingDetail>כתובת דוא&quot;ל</MissingDetail>
+          טלפון: <BusinessDetail field="phone" missing="מספר הטלפון של העסק" /> · דוא&quot;ל:{" "}
+          <BusinessDetail field="email" missing="כתובת דוא&quot;ל" />
         </p>
       </LegalSection>
     </LegalPage>

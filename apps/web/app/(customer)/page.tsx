@@ -8,7 +8,7 @@ import { CakeCard } from "@/components/bento/cake-card";
 import { Icon } from "@/components/bento/icon";
 import { HOW_TO_CANCEL_ID } from "@/components/bento/legal";
 import { apiFetch } from "@/lib/api";
-import { BUSINESS_DETAILS } from "@/lib/business";
+import { businessDetail } from "@/lib/business";
 import { BUSINESS, HERO_IMAGE } from "@/lib/mock-data";
 import { whatsappHref } from "@/lib/format";
 
@@ -25,6 +25,7 @@ async function loadFeaturedCakes(): Promise<Cake[]> {
 export default async function WelcomePage() {
   const questionsHref = whatsappHref();
   const cakes = await loadFeaturedCakes();
+  const pickupAddressShort = businessDetail("pickupAddressShort");
   return (
     <>
       <section className="relative w-full overflow-hidden flex flex-col justify-between gap-gutter-lg pb-gutter-lg">
@@ -94,7 +95,7 @@ export default async function WelcomePage() {
       <footer className="mt-auto px-page-margin py-gutter-md border-t border-light-outline-variant flex items-center justify-between gap-gutter-sm font-label text-label-sm text-light-on-surface-variant">
         <span>
           קוטר {BUSINESS.cakeDiameter}
-          {BUSINESS_DETAILS.pickupAddressShort ? ` · ${BUSINESS_DETAILS.pickupAddressShort}` : null}
+          {pickupAddressShort ? ` · ${pickupAddressShort}` : null}
         </span>
         {/* Dedicated, prominent cancellation link on the home page (Consumer Protection Law s.14I). */}
         <Link

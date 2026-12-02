@@ -179,6 +179,15 @@ export default function OrderSummaryPage() {
               <FieldHint>נשלח אלייך SMS עם פרטי ההזמנה ועדכון כשהעוגה מוכנה</FieldHint>
             )}
           </Field>
+          {/* Notice at the point of collection (Privacy Protection Law s.11). Facts only from /privacy;
+              the lawyer still has to approve the wording (compliance audit 2026-12-02, finding 4). */}
+          <InfoNote icon="shield_person" iconClassName="text-light-secondary" title="על הפרטים שלך">
+            שם וטלפון נדרשים כדי לאשר את ההזמנה, לשלוח לך SMS ולזהות אותך באיסוף. בלעדיהם אי אפשר להזמין. אנחנו לא
+            שולחים הודעות פרסום ולא מוכרים את המידע.{" "}
+            <Link href="/privacy" className="text-light-secondary underline">
+              למדיניות הפרטיות
+            </Link>
+          </InfoNote>
         </section>
         <InfoNote
           icon="event_available"
