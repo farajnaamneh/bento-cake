@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { businessDetail, type BusinessField } from "@/lib/business";
 import { cn } from "@/lib/utils";
 import { ScreenHeader } from "./app-header";
 import { BrandWordmark } from "./brand-mark";
@@ -51,6 +52,11 @@ export function MissingDetail({ children }: { children: ReactNode }) {
       [חסר: {children}]
     </mark>
   );
+}
+
+/** One business detail from lib/business.ts, or a "missing" marker until the owner provides it. */
+export function BusinessDetail({ field, missing }: { field: BusinessField; missing: string }) {
+  return businessDetail(field) ?? <MissingDetail>{missing}</MissingDetail>;
 }
 
 export function LegalSection({ title, id, children }: { title: string; id?: string; children: ReactNode }) {

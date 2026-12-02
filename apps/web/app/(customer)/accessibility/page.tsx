@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LegalPage, LegalSection, MissingDetail, Pending } from "@/components/bento/legal";
+import { BusinessDetail, LegalPage, LegalSection, MissingDetail, Pending } from "@/components/bento/legal";
 
 export const metadata: Metadata = { title: "הצהרת נגישות · Bento.cake" };
 
@@ -53,8 +53,8 @@ export default function AccessibilityPage() {
           רכז או רכזת הנגישות: <MissingDetail>שם</MissingDetail>
         </p>
         <p>
-          טלפון: <MissingDetail>מספר טלפון לפניות נגישות</MissingDetail> · דוא&quot;ל:{" "}
-          <MissingDetail>כתובת דוא&quot;ל לפניות נגישות</MissingDetail>
+          טלפון: <BusinessDetail field="phone" missing="מספר טלפון לפניות נגישות" /> · דוא&quot;ל:{" "}
+          <BusinessDetail field="email" missing="כתובת דוא&quot;ל לפניות נגישות" />
         </p>
         <p>
           <Pending>האם העסק חייב במינוי רכז נגישות (לפי מספר העובדים), ותוך כמה זמן עונים לפנייה</Pending>

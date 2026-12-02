@@ -8,10 +8,9 @@ import { ButtonLink } from "@/components/bento/button";
 import { Card } from "@/components/bento/card";
 import { Icon } from "@/components/bento/icon";
 import { InfoNote } from "@/components/bento/info-note";
-import { MissingDetail } from "@/components/bento/legal";
+import { BusinessDetail } from "@/components/bento/legal";
 import { useOrderDraft } from "@/components/bento/order-draft";
 import { SummaryRow } from "@/components/bento/summary-row";
-import { BUSINESS_DETAILS } from "@/lib/business";
 import { formatDayLabel } from "@/lib/format";
 import { draftCake } from "@/lib/mock-data";
 
@@ -48,7 +47,7 @@ export default function OrderConfirmationPage() {
             {draft.greeting ? `"${draft.greeting}"` : "ללא ברכה"}
           </SummaryRow>
           <SummaryRow label="כתובת לאיסוף">
-            {BUSINESS_DETAILS.pickupAddress ?? <MissingDetail>כתובת האיסוף</MissingDetail>}
+            <BusinessDetail field="pickupAddress" missing="כתובת האיסוף" />
           </SummaryRow>
         </Card>
         <InfoNote icon="sms" iconClassName="text-light-tertiary">
