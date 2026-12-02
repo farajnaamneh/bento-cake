@@ -6,7 +6,8 @@ if (existsSync(".env")) {
   process.loadEnvFile(".env");
 }
 
-const port = Number(process.env.PORT ?? 4000);
+// `||` not `??`: an empty PORT= in .env would give Number("") = 0, a random port.
+const port = Number(process.env.PORT || 4000);
 
 createApp().listen(port, () => {
   console.log(`API listening on http://localhost:${port}`);
