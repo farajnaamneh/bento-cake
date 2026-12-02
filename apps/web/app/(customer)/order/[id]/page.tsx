@@ -8,10 +8,11 @@ import { ButtonLink } from "@/components/bento/button";
 import { Card } from "@/components/bento/card";
 import { Icon } from "@/components/bento/icon";
 import { InfoNote } from "@/components/bento/info-note";
+import { BusinessDetail } from "@/components/bento/legal";
 import { useOrderDraft } from "@/components/bento/order-draft";
 import { SummaryRow } from "@/components/bento/summary-row";
 import { formatDayLabel } from "@/lib/format";
-import { BUSINESS, draftCake } from "@/lib/mock-data";
+import { draftCake } from "@/lib/mock-data";
 
 // TODO(stage 5): load the order by id from the API (created by the payment webhook).
 export default function OrderConfirmationPage() {
@@ -45,7 +46,9 @@ export default function OrderConfirmationPage() {
           <SummaryRow label="ברכה" divider>
             {draft.greeting ? `"${draft.greeting}"` : "ללא ברכה"}
           </SummaryRow>
-          <SummaryRow label="כתובת לאיסוף">{BUSINESS.address}</SummaryRow>
+          <SummaryRow label="כתובת לאיסוף">
+            <BusinessDetail field="pickupAddress" missing="כתובת האיסוף" />
+          </SummaryRow>
         </Card>
         <InfoNote icon="sms" iconClassName="text-light-tertiary">
           אישור הזמנה עם כל הפרטים נשלח ב-SMS למספר{" "}

@@ -46,9 +46,8 @@ export type AdminOrder = {
   status: OrderStatus;
 };
 
+// Address and contact details live in lib/business.ts (real values only, null until the owner provides them).
 export const BUSINESS = {
-  address: "דיזנגוף 112, תל אביב",
-  addressShort: 'דיזנגוף 112, ת"א',
   cakeDiameter: '10 ס"מ',
   capacityPerSlot: 2,
   cancellationHours: 24,

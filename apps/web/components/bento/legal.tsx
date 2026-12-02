@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { businessDetail, type BusinessField } from "@/lib/business";
 import { cn } from "@/lib/utils";
 import { ScreenHeader } from "./app-header";
 import { BrandWordmark } from "./brand-mark";
@@ -11,7 +12,11 @@ export const LEGAL_LINKS = [
   { href: "/terms", label: "תנאי שימוש" },
   { href: "/privacy", label: "מדיניות פרטיות" },
   { href: "/cancellation", label: "מדיניות ביטולים" },
+  { href: "/accessibility", label: "הצהרת נגישות" },
 ] as const;
+
+/** Anchor of the "how to cancel" section, linked from the home page (Consumer Protection Law s.14I). */
+export const HOW_TO_CANCEL_ID = "how-to-cancel";
 
 /** Thin footer with the legal links, rendered under every customer screen. */
 export function LegalFooter() {
@@ -49,9 +54,14 @@ export function MissingDetail({ children }: { children: ReactNode }) {
   );
 }
 
-export function LegalSection({ title, children }: { title: string; children: ReactNode }) {
+/** One business detail from lib/business.ts, or a "missing" marker until the owner provides it. */
+export function BusinessDetail({ field, missing }: { field: BusinessField; missing: string }) {
+  return businessDetail(field) ?? <MissingDetail>{missing}</MissingDetail>;
+}
+
+export function LegalSection({ title, id, children }: { title: string; id?: string; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-gutter-sm">
+    <section id={id} className="flex flex-col gap-gutter-sm scroll-mt-gutter-lg">
       <h2 className="font-title text-title-md text-light-on-surface">{title}</h2>
       <div className="flex flex-col gap-gutter-sm font-body text-body-md text-light-on-surface-variant text-pretty [&_ul]:list-disc [&_ul]:ps-gutter-lg [&_ul]:flex [&_ul]:flex-col [&_ul]:gap-gutter-xs">
         {children}

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LegalPage, LegalSection, MissingDetail, Pending } from "@/components/bento/legal";
+import { BusinessDetail, LegalPage, LegalSection, MissingDetail, Pending } from "@/components/bento/legal";
 
 export const metadata: Metadata = { title: "מדיניות פרטיות · Bento.cake" };
 
@@ -12,11 +12,12 @@ export default function PrivacyPage() {
     <LegalPage title="מדיניות פרטיות" updated="28.11.2026">
       <LegalSection title="מי אחראי על המידע">
         <p>
-          האתר מופעל בידי <MissingDetail>השם המשפטי של העסק ומספר עוסק או ח.פ.</MissingDetail>, בכתובת{" "}
-          <MissingDetail>כתובת העסק</MissingDetail>.
+          האתר מופעל בידי <BusinessDetail field="legalName" missing="השם המשפטי של העסק" /> (ח.פ. או עוסק מורשה:{" "}
+          <BusinessDetail field="registrationNumber" missing="מספר עוסק או ח.פ." />), בכתובת{" "}
+          <BusinessDetail field="businessAddress" missing="כתובת העסק" />.
         </p>
         <p>
-          לפניות בנושא פרטיות: <MissingDetail>כתובת דוא&quot;ל או טלפון לפניות פרטיות</MissingDetail>
+          לפניות בנושא פרטיות: <BusinessDetail field="email" missing="כתובת דוא&quot;ל לפניות פרטיות" />
         </p>
       </LegalSection>
 
