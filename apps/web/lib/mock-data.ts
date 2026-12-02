@@ -143,17 +143,6 @@ export const PICKUP_SLOTS: readonly PickupSlot[] = [
   { time: "18:00", full: false },
 ];
 
-/** Demo draft values from the prototype, so each screen looks like the design. */
-export const DEMO_DRAFT = {
-  pickupDate: "2026-11-27",
-  cakeId: "chocolate",
-  pickupTime: "16:00",
-  greeting: "מזל טוב דנה",
-  note: "",
-  customerName: "נועה לוי",
-  phone: "050-4821930",
-} as const;
-
 /** Order number shown on the demo confirmation screen. */
 export const DEMO_ORDER_NUMBER = 1044;
 

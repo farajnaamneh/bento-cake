@@ -33,6 +33,11 @@ export function formatDayLabel(date: string, separator: ", " | " " = ", "): stri
   return `${WEEKDAYS[weekday]}${separator}${day}.${month}`;
 }
 
+/** The order draft's pickup date for display; "—" while the draft has no date yet. */
+export function pickupDateLabel(date: string): string {
+  return date ? formatDayLabel(date) : "—";
+}
+
 /** WhatsApp chat link with the business (FR-12), or null when no number is set. */
 export function whatsappHref(number: string | undefined = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER): string | null {
   const digits = number?.replace(/\D/g, "") ?? "";

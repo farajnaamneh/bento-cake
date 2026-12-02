@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dayOfMonth, formatDayLabel, formatPrice, whatsappHref } from "./format";
+import { dayOfMonth, formatDayLabel, formatPrice, pickupDateLabel, whatsappHref } from "./format";
 
 describe("formatPrice", () => {
   it("shows whole shekels without decimals", () => {
@@ -18,6 +18,15 @@ describe("formatDayLabel", () => {
     expect(formatDayLabel("2026-11-27")).toBe("שישי, 27.11");
     expect(formatDayLabel("2026-12-01", " ")).toBe("שלישי 1.12");
     expect(dayOfMonth("2026-12-01")).toBe(1);
+  });
+});
+
+describe("pickupDateLabel", () => {
+  it("shows a dash until there is a pickup date", () => {
+    expect(pickupDateLabel("")).toBe("—");
+  });
+  it("formats a picked date like the other customer screens", () => {
+    expect(pickupDateLabel("2026-12-06")).toBe("ראשון, 6.12");
   });
 });
 
