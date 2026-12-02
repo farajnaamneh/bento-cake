@@ -1,0 +1,114 @@
+# FREE TRIAL Blueprint for Bento.cake. For trying the site online only, NOT for launch.
+# The launch Blueprint is render.yaml (paid). Spec: https://render.com/docs/blueprint-spec
+#
+# How to apply: Render dashboard > New > Blueprint > pick this repo > set "Blueprint Path" to
+# render.free.yaml. Only the user applies it.
+#
+# What the free plan changes compared to render.yaml:
+# - Both web services sleep after 15 minutes without traffic. The first visit after that waits
+#   about a minute (the site, then the API, wake up).
+# - The free database is deleted 30 days after creation (+14 days grace), has no backups, and a
+#   workspace may have only ONE free database. Delete an old free database first if there is one.
+# - Free services can't RECEIVE private-network traffic, so bento-web calls bento-api through its
+#   public onrender.com URL (API_PUBLIC_URL below), and ADMIN_TRUSTED_PROXY_HOPS is 2.
+# - Free services have no pre-deploy command and no shell, so migrations and the demo seed run at
+#   the end of the API build. The seed is re-runnable (upserts by fixed ids): every API deploy resets
+#   the demo cakes, settings and the 6 demo orders. All demo names and phones are invented.
+# - No cron job (cron jobs have no free plan). jobs/run.ts has no job until stage 7.
+#
+# Shared conventions are the same as render.yaml: commands run from the repo root, pnpm through
+# corepack, devDependencies kept, lockfile frozen.
+
+databases:
+  - name: bento-db
+    plan: free
+    region: frankfurt
+    postgresMajorVersion: "17" # same major as local Docker and CI (D-43)
+    databaseName: bento
+    user: bento
+    # No access from the internet. The API reaches it over the private network
+    # (sending private-network traffic is allowed on free services).
+    ipAllowList: []
+
+services:
+  # Express API.
+  - type: web
+    name: bento-api
+    runtime: node
+    plan: free
+    region: frankfurt
+    # Migrations and demo seed run here because free services have no pre-deploy command.
+    # A failed migration fails the build, so the old version keeps running.
+    buildCommand: >-
+      corepack pnpm install --frozen-lockfile --prod=false &&
+      corepack pnpm --filter api build &&
+      corepack pnpm --filter api db:deploy &&
+      corepack pnpm --filter api db:seed
+    startCommand: corepack pnpm --filter api start
+    healthCheckPath: /health
+    autoDeployTrigger: checksPass
+    buildFilter:
+      paths:
+        - apps/api/**
+        - packages/shared/**
+        - package.json
+        - pnpm-lock.yaml
+        - pnpm-workspace.yaml
+        - .nvmrc
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: COREPACK_ENABLE_DOWNLOAD_PROMPT
+        value: "0"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: bento-db
+          property: connectionString
+      # Asked for once, when the Blueprint is first applied. Never stored in Git.
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ADMIN_SESSION_SECRET
+        generateValue: true
+      # Admin login rate limit (apps/api/src/admin/session.ts). 2 = the browser's request passes
+      # Render's edge in front of bento-web, then again in front of bento-api (public URL).
+      # Not verified on Render yet: check X-Forwarded-For on the first deploy.
+      - key: ADMIN_TRUSTED_PROXY_HOPS
+        value: "2"
+
+  # Next.js site (customer pages and /admin). Browser calls to /api/* are proxied to bento-api.
+  - type: web
+    name: bento-web
+    runtime: node
+    plan: free
+    region: frankfurt
+    # Next reads API_INTERNAL_URL when it builds the /api rewrite and in server components,
+    # so it is set for build and start.
+    buildCommand: >-
+      corepack pnpm install --frozen-lockfile --prod=false &&
+      API_INTERNAL_URL="$API_PUBLIC_URL" corepack pnpm --filter web build
+    startCommand: API_INTERNAL_URL="$API_PUBLIC_URL" corepack pnpm --filter web start
+    # A page that needs no API, so a web deploy doesn't fail while the API sleeps or restarts.
+    healthCheckPath: /terms
+    autoDeployTrigger: checksPass
+    buildFilter:
+      paths:
+        - apps/web/**
+        - packages/shared/**
+        - package.json
+        - pnpm-lock.yaml
+        - pnpm-workspace.yaml
+        - .nvmrc
+    envVars:
+      - key: COREPACK_ENABLE_DOWNLOAD_PROMPT
+        value: "0"
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
+      # bento-api's public URL, no trailing slash. If Render gives the API a different URL
+      # (for example with a suffix because the name is taken), change it here in the dashboard,
+      # then "Clear build cache & deploy" bento-web.
+      - key: API_PUBLIC_URL
+        value: https://bento-api.onrender.com
+      # Business WhatsApp number, digits only (FR-12). Empty hides the buttons.
+      # NEXT_PUBLIC_* is baked in at build time: after changing it, redeploy with "Clear build cache & deploy".
+      - key: NEXT_PUBLIC_WHATSAPP_NUMBER
+        sync: false
