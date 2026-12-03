@@ -12,13 +12,15 @@ type CakeCardProps = {
   cake: Cake;
   /** "home": compact card on the welcome screen. "menu": menu card with size. */
   variant: "home" | "menu";
+  /** Heading level of the cake name. Default: h2 on the menu, h3 on home. Use h3 under a menu section heading. */
+  titleAs?: "h2" | "h3";
 };
 
-export function CakeCard({ cake, variant }: CakeCardProps) {
+export function CakeCard({ cake, variant, titleAs }: CakeCardProps) {
   const router = useRouter();
   const { update } = useOrderDraft();
   const isMenu = variant === "menu";
-  const Title = isMenu ? "h2" : "h3";
+  const Title = titleAs ?? (isMenu ? "h2" : "h3");
 
   function choose() {
     update({ cakeId: cake.id });

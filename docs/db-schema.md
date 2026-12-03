@@ -5,14 +5,14 @@
 
 ## 0. מה בונים בגרסה 1.0
 
-| בגרסה 1.0 (11 טבלאות) | מגיע ב-1.1 או 2 |
+| בגרסה 1.0 (12 טבלאות) | מגיע ב-1.1 או 2 |
 | --- | --- |
-| `cakes`, `business_settings`, `weekly_hours`, `pickup_times`, `closed_dates`, `customers`, `slot_holds`, `orders`, `payments`, `webhook_events`, `notifications` | `dietary_tags` ו-`cake_dietary_tags` (2) · `faq_items` (1.1) · `questions` (1.1) · `refunds` (1.1) · `login_codes` ו-`customer_sessions` (2) · `admin_users`, שהוחלף בסיסמה מ-`ADMIN_PASSWORD` (D-34) |
+| `cakes`, `menu_sections` (D-49), `business_settings`, `weekly_hours`, `pickup_times`, `closed_dates`, `customers`, `slot_holds`, `orders`, `payments`, `webhook_events`, `notifications` | `dietary_tags` ו-`cake_dietary_tags` (2) · `faq_items` (1.1) · `questions` (1.1) · `refunds` (1.1) · `login_codes` ו-`customer_sessions` (2) · `admin_users`, שהוחלף בסיסמה מ-`ADMIN_PASSWORD` (D-34) |
 
 **שינויים נוספים בגרסה 1.0:**
 - `order_status` בלי `cancel_requested`.
 - `notification_type` כולל רק `order_confirmation` ו-`order_ready`.
-- `closed_dates`, `weekly_hours`, `pickup_times` ו-`cakes` נערכים ידנית, ב-Prisma Studio.
+- `closed_dates`, `weekly_hours`, `pickup_times`, `cakes` ו-`menu_sections` נערכים ידנית, ב-Prisma Studio.
 - כשהזמנה מבוטלת ידנית, מעדכנים את `orders.status` ל-`cancelled_refunded` ואת `cancelled_at`. ההחזר עצמו נעשה בממשק של ספק הסליקה.
 
 ---
@@ -54,6 +54,17 @@
 | image_url | text | | | קישור לתמונה של העוגה |
 | allergens | text, יכול להיות ריק | | | רשימת האלרגנים. **ריק = לא ידוע**, ואז מוצג "יש לשאול אותנו" |
 | is_active | boolean | | | האם העוגה מוצגת בתפריט. כך מסתירים עוגה עונתית בלי למחוק אותה |
+| sort_order | integer | | | הסדר בתפריט |
+| section_id | uuid, יכול להיות ריק | FK → menu_sections | | הקטגוריה בתפריט (D-49). עוגה בקטגוריה אחת לכל היותר. **ריק**, או קטגוריה לא פעילה, = מוצגת בסוף תחת "עוד עוגות". מחיקת קטגוריה מאפסת את העמודה |
+| created_at, updated_at | timestamptz | | | מתי נוצרה ומתי עודכנה |
+
+### `menu_sections`: קטגוריות בתפריט (D-49)
+
+| עמודה | סוג | מפתח | מידע אישי | מה שומרים |
+| --- | --- | --- | --- | --- |
+| id | uuid | PK | | מזהה הקטגוריה |
+| name | text | | | שם להצגה, למשל "ימי הולדת" |
+| is_active | boolean | | | האם הקטגוריה מוצגת. קטגוריה בלי עוגות פעילות לא מוצגת בכל מקרה |
 | sort_order | integer | | | הסדר בתפריט |
 | created_at, updated_at | timestamptz | | | מתי נוצרה ומתי עודכנה |
 
@@ -316,6 +327,7 @@ erDiagram
     customers ||--o{ customer_sessions : "נכנס"
     cakes ||--o{ slot_holds : ""
     cakes ||--o{ orders : ""
+    menu_sections ||--o{ cakes : "מכילה"
     cakes ||--o{ questions : "על העוגה"
     pickup_times ||--o{ slot_holds : ""
     pickup_times ||--o{ orders : ""
@@ -352,7 +364,7 @@ erDiagram
 
 | # | סיפור | טבלאות ועמודות | מספיק? |
 | --- | --- | --- | --- |
-| 1 | לראות את כל העוגות עם תמונה, מחיר וגודל | `cakes`: name, image_url, price_agorot, size_label, is_active, sort_order | **כן.** עוגה בלי תמונה מקבלת תמונת ברירת מחדל באתר, ועוגה מוסתרת מסוננת לפי is_active |
+| 1 | לראות את כל העוגות עם תמונה, מחיר וגודל | `cakes`: name, image_url, price_agorot, size_label, is_active, sort_order, section_id. `menu_sections` | **כן.** עוגה בלי תמונה מקבלת תמונת ברירת מחדל באתר, ועוגה מוסתרת מסוננת לפי is_active |
 | 2 | לסנן לפי צרכים תזונתיים | `dietary_tags`, `cake_dietary_tags`, `cakes.allergens` | **כן.** עוגה עם allergens ריק לא נכללת באף סינון |
 | 3 | לראות מה זמין בתאריך שבחרתי | `weekly_hours`, `closed_dates`, `pickup_times`, `business_settings.min_prep_hours`, ספירה ב-`orders` וב-`slot_holds` | **כן, בהתאמה.** "נשארו 3" כבר לא קיים. במקומו מוצג אם יש שעת איסוף פנויה. הצעת "התאריך הקרוב עם מקום" מחושבת מאותן טבלאות |
 | 4a | לעדכן מלאי של עוגות מוכנות | — | **יצא מהמוצר.** אין מלאי |

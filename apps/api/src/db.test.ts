@@ -12,6 +12,7 @@ const V1_TABLES = [
   "cakes",
   "closed_dates",
   "customers",
+  "menu_sections",
   "notifications",
   "orders",
   "payments",
@@ -63,7 +64,7 @@ describe.skipIf(!url)("database (bento_test)", () => {
       expect(rows.every((r) => r.finished && !r.rolled_back)).toBe(true);
     });
 
-    it("create exactly the 11 v1.0 tables", async () => {
+    it("create exactly the 12 v1.0 tables (D-49 added menu_sections)", async () => {
       const rows = await prisma.$queryRaw<{ table_name: string }[]>`
         SELECT table_name FROM information_schema.tables
         WHERE table_schema = 'public' AND table_name <> '_prisma_migrations'`;
