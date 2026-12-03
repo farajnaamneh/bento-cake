@@ -65,6 +65,20 @@ enum NotificationStatus {
 
 // ---------- Catalog ----------
 
+/// Menu sections (D-49), e.g. "ימי הולדת". Edited in Prisma Studio, like the cakes.
+model MenuSection {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  isActive  Boolean  @default(true) @map("is_active")
+  sortOrder Int      @default(0) @map("sort_order")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  cakes Cake[]
+
+  @@map("menu_sections")
+}
+
 model Cake {
   id          String   @id @default(uuid()) @db.Uuid
   name        String
@@ -76,9 +90,12 @@ model Cake {
   allergens   String?
   isActive    Boolean  @default(true) @map("is_active")
   sortOrder   Int      @default(0) @map("sort_order")
+  /// At most one section per cake (D-49). Null = shown last, under "עוד עוגות".
+  sectionId   String?  @map("section_id") @db.Uuid
   createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
   updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz
 
+  section   MenuSection? @relation(fields: [sectionId], references: [id], onDelete: SetNull)
   slotHolds SlotHold[]
   orders    Order[]
 

@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { cakeListResponseSchema, cakeResponseSchema } from "@bento/shared";
 import { createApp } from "../app";
 import { createPrismaClient, getPrisma, type PrismaClient } from "../db";
-import { seedDemoData } from "../seed/demo-seed";
+import { DEMO_CAKES, DEMO_SECTIONS, seedDemoData } from "../seed/demo-seed";
 import { assertIsTestDatabase, testDatabaseUrl } from "../test/test-db";
 
 const url = testDatabaseUrl();
@@ -63,8 +63,42 @@ describe.skipIf(!url)("cakes API (bento_test)", () => {
     const { body } = await get("/cakes");
     const first = (body as { cakes: Record<string, unknown>[] }).cakes[0] ?? {};
     expect(Object.keys(first).sort()).toEqual(
-      ["allergens", "description", "id", "imageUrl", "name", "priceAgorot", "sizeLabel"].sort(),
+      ["allergens", "description", "id", "imageUrl", "name", "priceAgorot", "sectionId", "sizeLabel"].sort(),
     );
+  });
+
+  it("lists the active menu sections in order, with only id and name", async () => {
+    const { sections } = cakeListResponseSchema.parse((await get("/cakes")).body);
+    expect(sections.map((s) => s.name)).toEqual(DEMO_SECTIONS.map((s) => s.name));
+    const first = (await get("/cakes")).body as { sections: Record<string, unknown>[] };
+    expect(Object.keys(first.sections[0] ?? {}).sort()).toEqual(["id", "name"]);
+  });
+
+  it("gives every seeded cake the section it belongs to", async () => {
+    const { cakes, sections } = cakeListResponseSchema.parse((await get("/cakes")).body);
+    const sectionIds = new Set(sections.map((s) => s.id));
+    for (const cake of cakes) {
+      expect(cake.sectionId).not.toBeNull();
+      expect(sectionIds.has(cake.sectionId ?? "")).toBe(true);
+    }
+  });
+
+  it("hides an inactive section, and its cakes come back with no section", async () => {
+    const section = DEMO_SECTIONS[0];
+    await prisma.menuSection.update({ where: { id: section.id }, data: { isActive: false } });
+    try {
+      const { cakes, sections } = cakeListResponseSchema.parse((await get("/cakes")).body);
+      expect(sections.map((s) => s.id)).not.toContain(section.id);
+      const inHidden: string[] = DEMO_CAKES.filter((c) => c.sectionId === section.id).map((c) => c.id);
+      expect(inHidden.length).toBeGreaterThan(0);
+      for (const cake of cakes.filter((c) => inHidden.includes(c.id))) {
+        expect(cake.sectionId).toBeNull();
+      }
+      const one = cakeResponseSchema.parse((await get(`/cakes/${inHidden[0]}`)).body);
+      expect(one.cake.sectionId).toBeNull();
+    } finally {
+      await prisma.menuSection.update({ where: { id: section.id }, data: { isActive: true } });
+    }
   });
 
   it("still lists a cake with no image, with imageUrl null, and serves it by id", async () => {

@@ -13,9 +13,19 @@ const CAKE_IDS = {
   vegan: "00000000-0000-4000-8000-000000000005",
 } as const;
 
+/** Menu sections (D-49), in menu order. Names chosen by the owner. */
+export const DEMO_SECTIONS = [
+  { id: "00000000-0000-4000-8000-0000000000d1", name: "ימי הולדת" },
+  { id: "00000000-0000-4000-8000-0000000000d2", name: "לילדים" },
+  { id: "00000000-0000-4000-8000-0000000000d3", name: "אהבה וזוגיות" },
+  { id: "00000000-0000-4000-8000-0000000000d4", name: "חגים ואירועים" },
+] as const;
+const [BIRTHDAYS, KIDS, LOVE, HOLIDAYS] = DEMO_SECTIONS;
+
 const SIZE_LABEL = 'קוטר 10 ס"מ';
 
 // DEMO: owner must confirm (README open questions) — real prices.
+// DEMO: the section of each cake is a placeholder until the owner sends the real cakes.
 export const DEMO_CAKES = [
   {
     id: CAKE_IDS.chocolate,
@@ -24,6 +34,7 @@ export const DEMO_CAKES = [
     allergens: "גלוטן, חלב, ביצים",
     priceAgorot: 12000,
     imageUrl: "/images/cake_chocolate.jpg",
+    sectionId: BIRTHDAYS.id,
   },
   {
     id: CAKE_IDS.berry,
@@ -32,6 +43,7 @@ export const DEMO_CAKES = [
     allergens: "גלוטן, חלב, ביצים",
     priceAgorot: 13000,
     imageUrl: "/images/cake_berry.jpg",
+    sectionId: LOVE.id,
   },
   {
     id: CAKE_IDS.vanilla,
@@ -40,6 +52,7 @@ export const DEMO_CAKES = [
     allergens: "גלוטן, חלב, ביצים",
     priceAgorot: 11000,
     imageUrl: "/images/cake_vanilla.jpg",
+    sectionId: BIRTHDAYS.id,
   },
   {
     id: CAKE_IDS.glutenFree,
@@ -48,6 +61,7 @@ export const DEMO_CAKES = [
     allergens: "שקדים, חלב, ביצים",
     priceAgorot: 14000,
     imageUrl: "/images/cake_gluten_free.jpg",
+    sectionId: HOLIDAYS.id,
   },
   {
     id: CAKE_IDS.vegan,
@@ -56,6 +70,7 @@ export const DEMO_CAKES = [
     allergens: "גלוטן, קוקוס",
     priceAgorot: 14000,
     imageUrl: "/images/cake_vegan.jpg",
+    sectionId: KIDS.id,
   },
 ] as const;
 
@@ -140,6 +155,11 @@ export async function seedDemoData(prisma: PrismaClient): Promise<void> {
   for (const closed of DEMO_CLOSED_DATES) {
     const date = toDbDate(closed.date);
     await prisma.closedDate.upsert({ where: { date }, create: { date, reason: closed.reason }, update: { reason: closed.reason } });
+  }
+
+  for (const [index, section] of DEMO_SECTIONS.entries()) {
+    const data = { ...section, isActive: true, sortOrder: index + 1 };
+    await prisma.menuSection.upsert({ where: { id: section.id }, create: data, update: data });
   }
 
   const cakePrices = new Map<string, number>();
