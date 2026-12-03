@@ -1,6 +1,10 @@
 // Demo data for local development and the admin screen.
 // Matches apps/web/lib/mock-data.ts (cakes, prices, images, pickup times, admin orders).
 // Re-runnable: every row is upserted by a fixed id or a unique key.
+// Rows the owner edits in Prisma Studio (settings, weekly hours, pickup times, closed dates, sections,
+// cakes) are only created when missing, never updated: render.free.yaml runs this seed on every
+// deploy, and it must not wipe the real menu. Only the demo orders are reset on each run.
+// To rebuild everything from the demo values: pnpm --filter api db:reset
 // All names and phone numbers below are invented demo values, not real customers.
 import { toDbDate, toDbTime, type PrismaClient } from "../db";
 
@@ -138,34 +142,34 @@ export async function seedDemoData(prisma: PrismaClient): Promise<void> {
   await prisma.businessSettings.upsert({
     where: { id: 1 },
     create: { id: 1, ...DEMO_SETTINGS },
-    update: { ...DEMO_SETTINGS },
+    update: {},
   });
 
   for (const row of DEMO_WEEKLY_HOURS) {
-    await prisma.weeklyHours.upsert({ where: { dayOfWeek: row.dayOfWeek }, create: row, update: row });
+    await prisma.weeklyHours.upsert({ where: { dayOfWeek: row.dayOfWeek }, create: row, update: {} });
   }
 
   const pickupTimeIds = new Map<string, string>();
   for (const time of DEMO_PICKUP_TIMES) {
     const data = { startTime: toDbTime(time), capacity: DEMO_CAPACITY_PER_SLOT, isActive: true };
-    const row = await prisma.pickupTime.upsert({ where: { startTime: data.startTime }, create: data, update: data });
+    const row = await prisma.pickupTime.upsert({ where: { startTime: data.startTime }, create: data, update: {} });
     pickupTimeIds.set(time, row.id);
   }
 
   for (const closed of DEMO_CLOSED_DATES) {
     const date = toDbDate(closed.date);
-    await prisma.closedDate.upsert({ where: { date }, create: { date, reason: closed.reason }, update: { reason: closed.reason } });
+    await prisma.closedDate.upsert({ where: { date }, create: { date, reason: closed.reason }, update: {} });
   }
 
   for (const [index, section] of DEMO_SECTIONS.entries()) {
     const data = { ...section, isActive: true, sortOrder: index + 1 };
-    await prisma.menuSection.upsert({ where: { id: section.id }, create: data, update: data });
+    await prisma.menuSection.upsert({ where: { id: section.id }, create: data, update: {} });
   }
 
   const cakePrices = new Map<string, number>();
   for (const [index, cake] of DEMO_CAKES.entries()) {
     const data = { ...cake, sizeLabel: SIZE_LABEL, isActive: true, sortOrder: index + 1 };
-    await prisma.cake.upsert({ where: { id: cake.id }, create: data, update: data });
+    await prisma.cake.upsert({ where: { id: cake.id }, create: data, update: {} });
     cakePrices.set(cake.id, cake.priceAgorot);
   }
 

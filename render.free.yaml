@@ -12,8 +12,10 @@
 # - Free services can't RECEIVE private-network traffic, so bento-web calls bento-api through its
 #   public onrender.com URL (API_PUBLIC_URL below), and ADMIN_TRUSTED_PROXY_HOPS is 2.
 # - Free services have no pre-deploy command and no shell, so migrations and the demo seed run at
-#   the end of the API build. The seed is re-runnable (upserts by fixed ids): every API deploy resets
-#   the demo cakes, settings and the 6 demo orders. All demo names and phones are invented.
+#   the end of the API build. The seed is re-runnable (upserts by fixed ids): every API deploy adds
+#   missing demo rows and resets only the 6 demo orders. Edits to the menu, sections and settings
+#   made in Prisma Studio are kept. A demo cake or section that is DELETED comes back on the next
+#   deploy: hide it with is_active = false instead. All demo names and phones are invented.
 # - No cron job (cron jobs have no free plan). jobs/run.ts has no job until stage 7.
 #
 # Shared conventions are the same as render.yaml: commands run from the repo root, pnpm through

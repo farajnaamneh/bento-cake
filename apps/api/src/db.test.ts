@@ -2,7 +2,13 @@
 import { readdirSync } from "node:fs";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createPrismaClient, Prisma, toDbDate, toDbTime, type PrismaClient } from "./db";
-import { seedDemoData } from "./seed/demo-seed";
+import {
+  DEMO_CAKES,
+  DEMO_CAPACITY_PER_SLOT,
+  DEMO_SECTIONS,
+  DEMO_SETTINGS,
+  seedDemoData,
+} from "./seed/demo-seed";
 import { testDatabaseUrl } from "./test/test-db";
 
 const url = testDatabaseUrl();
@@ -179,6 +185,35 @@ describe.skipIf(!url)("database (bento_test)", () => {
     it("stores pickup dates as plain dates", async () => {
       const closed = await prisma.closedDate.findUniqueOrThrow({ where: { date: toDbDate("2026-12-04") } });
       expect(closed.date.toISOString().slice(0, 10)).toBe("2026-12-04");
+    });
+  });
+
+  describe("seed on deploy", () => {
+    // render.free.yaml runs the seed on every API build: it must keep what the owner edited in Prisma Studio.
+    it("keeps the owner's edits to cakes, sections, settings and pickup times", async () => {
+      const cake = DEMO_CAKES[0];
+      const section = DEMO_SECTIONS[0];
+      const pickupTime = toDbTime("10:00");
+      await prisma.cake.update({ where: { id: cake.id }, data: { name: "עוגה אמיתית", priceAgorot: 15500 } });
+      await prisma.menuSection.update({ where: { id: section.id }, data: { name: "ימי הולדת לגדולים" } });
+      await prisma.businessSettings.update({ where: { id: 1 }, data: { minPrepHours: 48 } });
+      await prisma.pickupTime.update({ where: { startTime: pickupTime }, data: { capacity: 5 } });
+      try {
+        await seedDemoData(prisma);
+
+        expect(await prisma.cake.findUniqueOrThrow({ where: { id: cake.id } })).toMatchObject({
+          name: "עוגה אמיתית",
+          priceAgorot: 15500,
+        });
+        expect((await prisma.menuSection.findUniqueOrThrow({ where: { id: section.id } })).name).toBe("ימי הולדת לגדולים");
+        expect((await prisma.businessSettings.findUniqueOrThrow({ where: { id: 1 } })).minPrepHours).toBe(48);
+        expect((await prisma.pickupTime.findUniqueOrThrow({ where: { startTime: pickupTime } })).capacity).toBe(5);
+      } finally {
+        await prisma.cake.update({ where: { id: cake.id }, data: { name: cake.name, priceAgorot: cake.priceAgorot } });
+        await prisma.menuSection.update({ where: { id: section.id }, data: { name: section.name } });
+        await prisma.businessSettings.update({ where: { id: 1 }, data: { minPrepHours: DEMO_SETTINGS.minPrepHours } });
+        await prisma.pickupTime.update({ where: { startTime: pickupTime }, data: { capacity: DEMO_CAPACITY_PER_SLOT } });
+      }
     });
   });
 });
