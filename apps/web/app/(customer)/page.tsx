@@ -1,18 +1,17 @@
 import Image from "next/image";
-import { cakeListResponseSchema, type Cake } from "@bento/shared";
 import Link from "next/link";
-import { AskWhatsApp } from "@/components/bento/ask-whatsapp";
-import { BrandMark } from "@/components/bento/brand-mark";
-import { ButtonLink } from "@/components/bento/button";
+import { cakeListResponseSchema, type Cake } from "@bento/shared";
 import { CakeCard } from "@/components/bento/cake-card";
 import { Icon } from "@/components/bento/icon";
 import { HOW_TO_CANCEL_ID } from "@/components/bento/legal";
+import { SiteMenu } from "@/components/bento/site-menu";
 import { apiFetch } from "@/lib/api";
 import { businessDetail } from "@/lib/business";
-import { BUSINESS, HERO_IMAGE } from "@/lib/mock-data";
+import { heroScrimCss } from "@/lib/contrast";
 import { whatsappHref } from "@/lib/format";
+import { BUSINESS, HERO_IMAGE } from "@/lib/mock-data";
 
-/** First menu cakes for the home grid. The home page still renders if the API is down. */
+/** First menu cakes for the home row. The home page still renders if the API is down. */
 async function loadFeaturedCakes(): Promise<Cake[]> {
   try {
     const { cakes } = await apiFetch("/cakes", cakeListResponseSchema);
@@ -22,77 +21,110 @@ async function loadFeaturedCakes(): Promise<Cake[]> {
   }
 }
 
+// Dark rose layer behind the hero text: full strength over the text area, fading out below it.
+// lib/contrast.test.ts checks that white text keeps 4.5:1 over it even on a pure white pixel.
+const heroScrim = `linear-gradient(to bottom, ${heroScrimCss()} 0, ${heroScrimCss()} 300px, ${heroScrimCss(0)} 400px)`;
+
+const pillClass =
+  "inline-flex items-center min-h-11 px-gutter-md rounded-full border border-white/85 bg-transparent font-label text-[13px] leading-[1.4] font-normal text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
+
 export default async function WelcomePage() {
   const questionsHref = whatsappHref();
   const cakes = await loadFeaturedCakes();
   const pickupAddressShort = businessDetail("pickupAddressShort");
   return (
-    <>
-      <section className="relative w-full overflow-hidden flex flex-col justify-between gap-gutter-lg pb-gutter-lg">
+    <div className="bg-white text-ink">
+      <section className="relative h-[70vh] min-h-[560px] overflow-hidden bg-blush-bg">
         <Image
           src={HERO_IMAGE}
           alt="עוגת בנטו פירות יער ומסקרפונה"
           fill
           priority
           sizes="448px"
-          className="absolute inset-0 w-full h-full object-cover"
+          className="object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-light-inverse-surface/90 via-light-inverse-surface/65 to-light-surface" />
-        <header className="relative z-10 px-page-margin pt-gutter-md flex flex-col gap-gutter-sm">
-          <div className="flex items-center justify-between gap-gutter-sm">
-            <BrandMark
-              className="gap-gutter-xs"
-              iconClassName="text-light-inverse-on-surface"
-              textClassName="text-display-lg-mobile text-light-inverse-on-surface"
-            />
-            <AskWhatsApp />
-          </div>
-          <nav
-            aria-label="ניווט ראשי"
-            className="flex items-center justify-center gap-gutter-md font-label text-label-sm text-light-inverse-on-surface"
+        <div aria-hidden="true" className="absolute inset-0 bg-blush-bg/35" />
+        <div aria-hidden="true" className="absolute inset-0" style={{ backgroundImage: heroScrim }} />
+
+        <header className="absolute top-0 inset-x-0 z-10 flex items-start justify-between px-gutter-md py-[14px] text-white">
+          <Link
+            href="/"
+            aria-label="Bento.cake, דף הבית"
+            className="flex flex-col items-center gap-px rounded-sm focus-visible:outline-2 focus-visible:outline-white"
           >
-            <Link href="/" aria-current="page" className="border-b-2 border-light-inverse-on-surface pb-gutter-xs">
-              ראשי
-            </Link>
-            <Link href="/menu" className="hover:underline">
-              תפריט
-            </Link>
-            <Link href="/date" className="hover:underline">
-              תאריכים
-            </Link>
+            <svg viewBox="0 0 30 30" className="size-[30px]" aria-hidden="true">
+              <circle cx="15" cy="15" r="13" fill="#fff" />
+              <path d="M9 17c2-5 10-5 12 0M11 13c1-3 7-3 8 0" stroke="#e9bdbb" strokeWidth="1.5" fill="none" />
+            </svg>
+            <span className="font-showcase text-[11px] leading-none" dir="ltr">
+              Bento.cake
+            </span>
+          </Link>
+          <div className="flex items-center gap-[18px] pt-gutter-sm">
             {questionsHref ? (
-              <a href={questionsHref} target="_blank" rel="noopener noreferrer" className="hover:underline">
-                שאלות
+              <a
+                href={questionsHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-label text-[12px] font-normal focus-visible:outline-2 focus-visible:outline-white"
+              >
+                שאלה? כתבו לנו
               </a>
             ) : null}
-          </nav>
+            <SiteMenu questionsHref={questionsHref} />
+          </div>
         </header>
-        <div className="relative z-10 px-page-margin pt-gutter-md flex flex-col items-center gap-gutter-sm text-center">
-          <h1 className="font-display text-display-lg-mobile text-light-inverse-on-surface text-balance">
-            עוגת בנטו אישית בקוטר {BUSINESS.cakeDiameter}, נאפית במיוחד למועד שלך
+
+        <div className="absolute top-[85px] inset-x-0 z-[5] px-gutter-lg text-center text-white">
+          <h1 className="font-showcase text-[48px] leading-none font-semibold tracking-[0.5px]" dir="ltr">
+            Bento.cake
           </h1>
-          <p className="font-body text-body-md text-light-on-surface bg-light-surface/95 rounded-full px-gutter-md py-gutter-xs">
-            רואים מה פנוי בתאריך שלך ומזמינים בשתי דקות
+          <p className="mt-[6px] font-body text-[20px] leading-[1.25] font-light text-balance">
+            עוגת בנטו אישית בקוטר {BUSINESS.cakeDiameter}, נאפית במיוחד למועד שלך
           </p>
-          <ButtonLink href="/date" className="gap-gutter-sm px-gutter-xl py-gutter-sm text-label-lg">
-            בחרי תאריך והזמיני
-          </ButtonLink>
+          <div className="mt-gutter-lg flex flex-wrap justify-center gap-[12px]">
+            <Link href="/date" className={pillClass}>
+              בחרי תאריך והזמיני
+            </Link>
+            <Link href="/menu" className={pillClass}>
+              לכל התפריט
+            </Link>
+          </div>
+        </div>
+
+        {/* Decoration only (one hero photo): hidden from assistive tech and not focusable. */}
+        <div aria-hidden="true">
+          <div className="absolute end-[14px] top-[55%] flex flex-col gap-gutter-sm">
+            <span className="size-1 rounded-full bg-white" />
+            <span className="size-1 rounded-full bg-white" />
+          </div>
+          <div className="absolute bottom-[14px] inset-x-0 flex justify-center gap-[6px]">
+            {[0, 1, 2, 3, 4, 5].map((i) => (
+              <span key={i} className={`size-[5px] rounded-full ${i === 0 ? "bg-white" : "bg-white/60"}`} />
+            ))}
+          </div>
         </div>
       </section>
-      <main className="flex-1 px-page-margin py-gutter-md flex flex-col gap-gutter-md">
-        <div className="flex items-center justify-between gap-gutter-sm">
-          <h2 className="font-headline text-headline-md text-light-on-surface">העוגות שלנו</h2>
-          <Link href="/menu" className="font-label text-label-md text-light-secondary hover:underline">
+
+      <section aria-labelledby="our-cakes" className="pt-gutter-md pb-[20px]">
+        <h2 id="our-cakes" className="mb-[12px] text-center font-label text-[20px] font-normal text-ink">
+          העוגות שלנו
+        </h2>
+        {cakes.length > 0 ? (
+          <div className="flex gap-[10px] px-[14px] pb-gutter-xs overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {cakes.map((cake) => (
+              <CakeCard key={cake.id} cake={cake} variant="showcase" />
+            ))}
+          </div>
+        ) : null}
+        <p className="mt-gutter-md text-center">
+          <Link href="/menu" className="font-label text-[14px] text-ink underline underline-offset-[3px]">
             לכל התפריט
           </Link>
-        </div>
-        <div className="grid grid-cols-2 gap-gutter-sm items-stretch">
-          {cakes.map((cake) => (
-            <CakeCard key={cake.id} cake={cake} variant="home" />
-          ))}
-        </div>
-      </main>
-      <footer className="mt-auto px-page-margin py-gutter-md border-t border-light-outline-variant flex items-center justify-between gap-gutter-sm font-label text-label-sm text-light-on-surface-variant">
+        </p>
+      </section>
+
+      <footer className="px-gutter-md pt-[14px] pb-gutter-lg border-t border-[#eee] flex flex-wrap items-center justify-between gap-gutter-sm font-label text-[13px] text-muted-aa">
         <span>
           קוטר {BUSINESS.cakeDiameter}
           {pickupAddressShort ? ` · ${pickupAddressShort}` : null}
@@ -100,12 +132,12 @@ export default async function WelcomePage() {
         {/* Dedicated, prominent cancellation link on the home page (Consumer Protection Law s.14I). */}
         <Link
           href={`/cancellation#${HOW_TO_CANCEL_ID}`}
-          className="inline-flex items-center gap-gutter-xs font-label text-label-md text-light-secondary underline"
+          className="inline-flex items-center gap-gutter-xs font-label text-[14px] font-medium text-ink underline underline-offset-[3px]"
         >
-          <Icon name="event_busy" className="text-title-md" />
+          <Icon name="event_busy" className="text-[18px]" />
           ביטול הזמנה
         </Link>
       </footer>
-    </>
+    </div>
   );
 }
