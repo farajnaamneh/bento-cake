@@ -3,6 +3,7 @@ import Link from "next/link";
 import { cakeListResponseSchema, type Cake } from "@bento/shared";
 import { CakeCard } from "@/components/bento/cake-card";
 import { Icon } from "@/components/bento/icon";
+import { HeroReel } from "@/components/bento/hero-reel";
 import { HOW_TO_CANCEL_ID } from "@/components/bento/legal";
 import { SiteMenu } from "@/components/bento/site-menu";
 import { apiFetch } from "@/lib/api";
@@ -43,6 +44,7 @@ export default async function WelcomePage() {
           sizes="448px"
           className="object-cover"
         />
+        <HeroReel />
         <div aria-hidden="true" className="absolute inset-0 bg-blush-bg/35" />
         <div aria-hidden="true" className="absolute inset-0" style={{ backgroundImage: heroScrim }} />
 
