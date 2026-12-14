@@ -67,7 +67,7 @@ export function CakeOptions({ cakeId }: { cakeId: string }) {
           />
           <div className="flex items-center justify-between">
             <FieldHint>עד {CAKE_MESSAGE_MAX} תווים</FieldHint>
-            <span className="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
+            <span className="font-label text-label-sm text-light-on-surface-variant tabular-nums">
               {draft.greeting.length}/{CAKE_MESSAGE_MAX}
             </span>
           </div>

@@ -16,7 +16,7 @@ export function InfoNote({ icon, iconClassName, title, className, children }: In
   return (
     <div
       className={cn(
-        "w-full bg-light-surface-container-low border border-light-outline-variant rounded-lg p-gutter-md flex items-start gap-gutter-sm",
+        "w-full bg-light-surface-container-low border border-light-outline-variant rounded-lg blush:border-transparent p-gutter-md flex items-start gap-gutter-sm",
         className,
       )}
     >

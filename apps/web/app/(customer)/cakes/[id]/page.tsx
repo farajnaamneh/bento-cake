@@ -32,7 +32,7 @@ export default async function CakeCustomizationPage({ params }: { params: Promis
         title="התאמת עוגה ושעת איסוף"
         backHref="/menu"
         backLabel="חזרה לתפריט"
-        trailing={<span className="font-mono text-title-md text-light-secondary tabular-nums">{price}</span>}
+        trailing={<span className="font-label text-title-md font-medium text-light-secondary tabular-nums">{price}</span>}
       />
       <main className="flex-1 px-page-margin py-gutter-md flex flex-col gap-gutter-md">
         <CakeImage
@@ -41,17 +41,17 @@ export default async function CakeCustomizationPage({ params }: { params: Promis
           height={352}
           sizes="448px"
           priority
-          className="w-full h-44 rounded-lg border border-light-secondary"
+          className="w-full h-44 rounded-[2px]"
         />
         <section className="flex flex-col gap-gutter-sm">
           <div className="flex items-center justify-between gap-gutter-sm">
-            <h2 className="font-headline text-headline-lg text-light-on-surface">{cake.name}</h2>
+            <h2 className="font-headline text-headline-lg text-ink">{cake.name}</h2>
             <span className="font-label text-label-sm text-light-on-secondary-container bg-light-secondary-container rounded-full px-gutter-sm py-gutter-xs shrink-0">
               {cake.sizeLabel}
             </span>
           </div>
           <p className="font-body text-body-md text-light-on-surface-variant text-pretty">{cake.description}</p>
-          <div className="bg-light-surface-container-low rounded-lg p-gutter-md flex items-center justify-between gap-gutter-sm border border-light-outline-variant">
+          <div className="bg-light-surface-container-low rounded-[2px] p-gutter-md flex items-center justify-between gap-gutter-sm">
             <div className="flex flex-col gap-gutter-xs">
               <span className="font-label text-label-md text-light-on-surface">אלרגנים</span>
               <span className="font-body text-body-md text-light-on-surface-variant">

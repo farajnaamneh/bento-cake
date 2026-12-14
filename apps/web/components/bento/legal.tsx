@@ -3,7 +3,6 @@ import type { ReactNode } from "react";
 import { businessDetail, type BusinessField } from "@/lib/business";
 import { cn } from "@/lib/utils";
 import { ScreenHeader } from "./app-header";
-import { BrandWordmark } from "./brand-mark";
 import { Icon } from "./icon";
 
 // Legal pages (FR-13, story 8). The wording is a draft until a lawyer approves it (README open questions).
@@ -81,7 +80,7 @@ type LegalPageProps = {
 export function LegalPage({ title, updated, className, children }: LegalPageProps) {
   return (
     <>
-      <ScreenHeader title={title} backHref="/" backLabel="חזרה לדף הבית" trailing={<BrandWordmark />} />
+      <ScreenHeader title={title} backHref="/" backLabel="חזרה לדף הבית" />
       <main className={cn("flex-1 px-page-margin py-gutter-lg flex flex-col gap-gutter-lg", className)}>
         {/* TODO(stage 8): remove the banner once the lawyer approves the wording. */}
         <div

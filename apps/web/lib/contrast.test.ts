@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  BLUSH_PALETTE,
+  BLUSH_TEXT_PAIRS,
   HERO_SCRIM_ALPHA,
   HERO_SCRIM_RGB,
   WHITE,
@@ -44,5 +46,14 @@ describe("hexToRgb", () => {
   it("parses #RRGGBB and rejects other input", () => {
     expect(hexToRgb("#F0CFCD")).toEqual([240, 207, 205]);
     expect(() => hexToRgb("pink")).toThrow();
+  });
+});
+
+describe("blush palette of the customer screens", () => {
+  it.each(BLUSH_TEXT_PAIRS)("%s text on %s passes WCAG AA (4.5:1)", (fg, bg) => {
+    expect(contrastRatio(hexToRgb(BLUSH_PALETTE[fg]), hexToRgb(BLUSH_PALETTE[bg]))).toBeGreaterThanOrEqual(4.5);
+  });
+  it("outlines (non-text, e.g. input borders) reach 3:1 on white", () => {
+    expect(contrastRatio(hexToRgb(BLUSH_PALETTE.outline), WHITE)).toBeGreaterThanOrEqual(3);
   });
 });

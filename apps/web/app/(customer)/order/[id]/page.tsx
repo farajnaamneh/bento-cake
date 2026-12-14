@@ -1,13 +1,12 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import { AppHeader } from "@/components/bento/app-header";
 import { AskWhatsApp } from "@/components/bento/ask-whatsapp";
-import { BrandMark } from "@/components/bento/brand-mark";
 import { ButtonLink } from "@/components/bento/button";
 import { Card } from "@/components/bento/card";
 import { Icon } from "@/components/bento/icon";
 import { InfoNote } from "@/components/bento/info-note";
+import { SiteHeader } from "@/components/bento/site-header";
 import { BusinessDetail } from "@/components/bento/legal";
 import { useOrderDraft } from "@/components/bento/order-draft";
 import { SummaryRow } from "@/components/bento/summary-row";
@@ -22,18 +21,16 @@ export default function OrderConfirmationPage() {
 
   return (
     <>
-      <AppHeader className="justify-center">
-        <BrandMark href="/" />
-      </AppHeader>
+      <SiteHeader />
       <main className="flex-1 px-page-margin py-gutter-xl flex flex-col gap-gutter-lg">
         <section className="flex flex-col items-center text-center gap-gutter-sm">
           <div className="w-16 h-16 rounded-full bg-light-secondary text-light-on-secondary flex items-center justify-center">
             <Icon name="check" className="text-display-lg-mobile" />
           </div>
-          <h1 className="font-display text-display-lg-mobile text-light-on-surface">העוגה שלך שמורה</h1>
+          <h1 className="font-display text-display-lg-mobile text-ink">העוגה שלך שמורה</h1>
           <div className="inline-flex items-center gap-gutter-xs bg-light-secondary-container rounded-full px-gutter-md py-gutter-xs">
             <span className="font-label text-label-md text-light-on-secondary-container">מספר הזמנה</span>
-            <span className="font-mono text-mono-sm text-light-on-secondary-container tabular-nums">#{id}</span>
+            <span className="font-label text-label-md text-light-on-secondary-container tabular-nums">#{id}</span>
           </div>
         </section>
         <Card className="p-gutter-md flex flex-col gap-gutter-sm">
@@ -52,7 +49,7 @@ export default function OrderConfirmationPage() {
         </Card>
         <InfoNote icon="sms" iconClassName="text-light-tertiary">
           אישור הזמנה עם כל הפרטים נשלח ב-SMS למספר{" "}
-          <span className="font-mono text-mono-sm text-light-on-surface tabular-nums">{draft.phone}</span>.
+          <span className="font-label text-body-md text-light-on-surface tabular-nums">{draft.phone}</span>.
         </InfoNote>
         <div className="flex flex-col gap-gutter-sm mt-auto">
           <ButtonLink href="/menu" size="lg" block>

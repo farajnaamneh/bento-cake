@@ -52,7 +52,7 @@ export default async function WelcomePage() {
           <Link
             href="/"
             aria-label="Bento.cake, דף הבית"
-            className="flex flex-col items-center gap-px rounded-sm focus-visible:outline-2 focus-visible:outline-white"
+            className="flex flex-col items-center justify-center min-h-11 min-w-11 gap-px rounded-sm focus-visible:outline-2 focus-visible:outline-white"
           >
             <svg viewBox="0 0 30 30" className="size-[30px]" aria-hidden="true">
               <circle cx="15" cy="15" r="13" fill="#fff" />
@@ -62,13 +62,13 @@ export default async function WelcomePage() {
               Bento.cake
             </span>
           </Link>
-          <div className="flex items-center gap-[18px] pt-gutter-sm">
+          <div className="flex items-center gap-[14px]">
             {questionsHref ? (
               <a
                 href={questionsHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-label text-[12px] font-normal focus-visible:outline-2 focus-visible:outline-white"
+                className="inline-flex items-center min-h-11 px-gutter-xs font-label text-[12px] font-normal focus-visible:outline-2 focus-visible:outline-white"
               >
                 שאלה? כתבו לנו
               </a>

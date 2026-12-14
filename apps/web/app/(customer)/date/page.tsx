@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { calendarResponseSchema, type CalendarResponse } from "@bento/shared";
 import { ScreenHeader } from "@/components/bento/app-header";
 import { BottomBar } from "@/components/bento/bottom-bar";
-import { BrandWordmark } from "@/components/bento/brand-mark";
 import { ButtonLink } from "@/components/bento/button";
 import { Choice } from "@/components/bento/choice";
 import { Icon } from "@/components/bento/icon";
@@ -14,7 +13,7 @@ import { apiFetch } from "@/lib/api";
 import { dayOfMonth, formatDayLabel, WEEKDAY_LETTERS } from "@/lib/format";
 import { addDays, leadingBlanks, monthLabel, PAGE_DAYS, unavailableReason } from "./calendar-grid";
 
-const monthNavClasses = "inline-flex items-center justify-center w-10 h-10 rounded-full border border-light-outline-variant";
+const monthNavClasses = "inline-flex items-center justify-center size-11 rounded-full border border-light-outline/60";
 const enabledNav = `${monthNavClasses} bg-light-surface-container-lowest text-light-on-surface`;
 const disabledNav = `${monthNavClasses} text-light-on-surface-variant opacity-50 cursor-not-allowed`;
 
@@ -66,7 +65,7 @@ export default function DatePickerPage() {
 
   return (
     <>
-      <ScreenHeader title="מתי צריך את העוגה?" backHref="/" trailing={<BrandWordmark />} />
+      <ScreenHeader title="מתי צריך את העוגה?" backHref="/" />
       <main className="flex-1 px-page-margin py-gutter-lg flex flex-col gap-gutter-lg">
         <div className="flex items-center justify-between">
           <button
@@ -91,9 +90,9 @@ export default function DatePickerPage() {
         </div>
         <section
           aria-busy={!current}
-          className="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-md flex flex-col gap-gutter-sm"
+          className="bg-white rounded-[2px] shadow-card px-[6px] py-gutter-md flex flex-col gap-gutter-sm"
         >
-          <div className="grid grid-cols-7 gap-gutter-xs text-center">
+          <div className="grid grid-cols-7 gap-[3px] text-center">
             {WEEKDAY_LETTERS.map((letter) => (
               <span key={letter} className="font-label text-label-sm text-light-on-surface-variant py-gutter-xs">
                 {letter}
