@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 
 /** Text input / textarea look from the prototype. */
 export const inputClasses =
-  "w-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-gutter-sm font-body text-body-lg text-light-on-surface focus:outline-none focus:border-light-primary focus:ring-1 focus:ring-light-primary";
+  "w-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant blush:border-light-outline blush:min-h-11 px-gutter-md py-gutter-sm font-body text-body-lg text-light-on-surface focus:outline-none focus:border-light-primary focus:ring-1 focus:ring-light-primary";
 
 type FieldProps = {
   label: string;

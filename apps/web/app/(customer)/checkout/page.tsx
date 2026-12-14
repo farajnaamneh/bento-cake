@@ -12,7 +12,6 @@ import {
 } from "@bento/shared";
 import { ScreenHeader } from "@/components/bento/app-header";
 import { BottomBar } from "@/components/bento/bottom-bar";
-import { BrandWordmark } from "@/components/bento/brand-mark";
 import { Button, ButtonLink } from "@/components/bento/button";
 import { CakeImage } from "@/components/bento/cake-image";
 import { Card } from "@/components/bento/card";
@@ -64,7 +63,7 @@ export default function OrderSummaryPage() {
   if (!ready) {
     return (
       <>
-        <ScreenHeader title="סיכום ותשלום" backHref={backHref} trailing={<BrandWordmark />} />
+        <ScreenHeader title="סיכום ותשלום" backHref={backHref} />
         <main className="flex-1 px-page-margin py-gutter-lg flex flex-col gap-gutter-lg">
           <InfoNote icon="info">עוד לא נבחרו עוגה ושעת איסוף.</InfoNote>
           <ButtonLink href={backHref} size="lg" block>
@@ -105,7 +104,7 @@ export default function OrderSummaryPage() {
 
   return (
     <>
-      <ScreenHeader title="סיכום ותשלום" backHref={backHref} trailing={<BrandWordmark />} />
+      <ScreenHeader title="סיכום ותשלום" backHref={backHref} />
       <main className="flex-1 px-page-margin py-gutter-lg flex flex-col gap-gutter-lg">
         {loaded && "error" in loaded ? (
           <InfoNote icon="error" iconClassName="text-light-error" className="border-light-error">
@@ -128,7 +127,7 @@ export default function OrderSummaryPage() {
                 <p className="font-label text-label-sm text-light-on-surface-variant">{cake.sizeLabel}</p>
               ) : null}
             </div>
-            <span className="font-mono text-title-md text-light-on-surface tabular-nums">{price}</span>
+            <span className="font-label text-title-md font-medium text-light-on-surface tabular-nums">{price}</span>
           </header>
           <div className="flex flex-col gap-gutter-sm pt-gutter-xs">
             <SummaryRow label="איסוף עצמי" valueClassName="tabular-nums">
@@ -171,7 +170,7 @@ export default function OrderSummaryPage() {
               value={draft.phone}
               aria-invalid={Boolean(errors.phone)}
               onChange={(e) => update({ phone: e.target.value })}
-              className={cn(inputClasses, "font-mono text-right")}
+              className={cn(inputClasses, "tabular-nums text-right")}
             />
             {errors.phone ? (
               <FieldHint className="text-light-error">{errors.phone}</FieldHint>
@@ -193,7 +192,7 @@ export default function OrderSummaryPage() {
           icon="event_available"
           iconClassName="text-light-secondary"
           title="מדיניות ביטולים"
-          className="border-light-secondary"
+          className="border-light-secondary blush:border-light-secondary"
         >
           {policy ? (
             <>ביטול עד {policy.cancellationHours} שעות לפני שעת האיסוף מזכה בהחזר מלא. לאחר מכן אין החזר.</>
@@ -229,7 +228,7 @@ export default function OrderSummaryPage() {
           </div>
         ) : null}
         {held ? (
-          <InfoNote icon="schedule" iconClassName="text-light-secondary" className="border-light-secondary" title="השעה נשמרה">
+          <InfoNote icon="schedule" iconClassName="text-light-secondary" className="border-light-secondary blush:border-light-secondary" title="השעה נשמרה">
             השעה נשמרה לך ל-{held.holdMinutes} דקות. התשלום באתר ייפתח בקרוב
           </InfoNote>
         ) : null}

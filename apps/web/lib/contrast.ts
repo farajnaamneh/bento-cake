@@ -45,3 +45,43 @@ export function heroScrimCss(opacityShare = 1): string {
   const [r, g, b] = HERO_SCRIM_RGB;
   return `rgba(${r},${g},${b},${HERO_SCRIM_ALPHA * opacityShare})`;
 }
+
+/**
+ * Blush palette of the customer screens (app/globals.css, `.blush`). Keep both in step:
+ * lib/contrast.test.ts checks that every text/background pair below meets WCAG AA.
+ */
+export const BLUSH_PALETTE = {
+  white: "#FFFFFF",
+  ink: "#1A1A1A",
+  muted: "#616161",
+  rose: "#8C3A4B",
+  roseInk: "#4E1F28",
+  blush: "#F0CFCD",
+  blushSoft: "#F6E1E0",
+  tintLow: "#FBF3F2",
+  tint: "#F7ECEB",
+  tintHigh: "#F3E4E3",
+  tertiary: "#5B4A4C",
+  tertiaryContainer: "#EDE3E3",
+  outline: "#8A7A7C",
+} as const;
+
+type BlushColor = keyof typeof BLUSH_PALETTE;
+
+/** Text colour on background colour, as used on the customer screens. All need 4.5:1. */
+export const BLUSH_TEXT_PAIRS: ReadonlyArray<readonly [BlushColor, BlushColor]> = [
+  ["ink", "white"],
+  ["ink", "tintLow"],
+  ["ink", "tint"],
+  ["ink", "tintHigh"],
+  ["muted", "white"],
+  ["muted", "tintLow"],
+  ["muted", "tint"],
+  ["rose", "white"],
+  ["rose", "tintLow"],
+  ["white", "rose"],
+  ["roseInk", "blush"],
+  ["roseInk", "blushSoft"],
+  ["tertiary", "white"],
+  ["tertiary", "tertiaryContainer"],
+];

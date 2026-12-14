@@ -1,9 +1,7 @@
 import { cakeListResponseSchema } from "@bento/shared";
-import { AppHeader } from "@/components/bento/app-header";
-import { AskWhatsApp } from "@/components/bento/ask-whatsapp";
-import { BrandMark } from "@/components/bento/brand-mark";
 import { CakeCard } from "@/components/bento/cake-card";
 import { choiceVariants } from "@/components/bento/choice";
+import { SiteHeader } from "@/components/bento/site-header";
 import { apiFetch } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { groupCakesBySection, type MenuGroup } from "@/lib/menu-sections";
@@ -24,10 +22,7 @@ export default async function CakeCatalogPage() {
 
   return (
     <>
-      <AppHeader>
-        <BrandMark href="/" iconClassName="text-light-secondary" />
-        <AskWhatsApp />
-      </AppHeader>
+      <SiteHeader />
       <main className="flex-1 px-page-margin py-gutter-md flex flex-col gap-gutter-md">
         <PickupDateBanner />
         {groups.length === 0 ? (
@@ -37,13 +32,14 @@ export default async function CakeCatalogPage() {
         ) : null}
 
         {hasHeadings && groups.length > 1 ? (
-          <nav aria-label="קטגוריות בתפריט" className="-mx-page-margin px-page-margin overflow-x-auto">
-            <ul className="flex gap-gutter-xs w-max">
+          // Wrapping row, so every category stays fully visible on a 375px screen.
+          <nav aria-label="קטגוריות בתפריט">
+            <ul className="flex flex-wrap justify-center gap-gutter-xs">
               {groups.map((group) => (
                 <li key={anchorId(group)}>
                   <a
                     href={`#${anchorId(group)}`}
-                    className={cn(choiceVariants({ state: "idle", shape: "chip" }), "inline-block whitespace-nowrap")}
+                    className={cn(choiceVariants({ state: "idle", shape: "chip" }), "whitespace-nowrap")}
                   >
                     {group.name}
                   </a>
@@ -61,7 +57,7 @@ export default async function CakeCatalogPage() {
             className="flex flex-col gap-gutter-sm scroll-mt-gutter-md"
           >
             {group.name ? (
-              <h2 id={`${anchorId(group)}-title`} className="font-title text-title-lg text-light-on-surface">
+              <h2 id={`${anchorId(group)}-title`} className="font-headline text-[20px] leading-tight font-bold text-ink">
                 {group.name}
               </h2>
             ) : null}

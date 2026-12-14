@@ -44,6 +44,9 @@ export function CakeCard({ cake, variant, titleAs }: CakeCardProps) {
               {cake.description}
             </p>
           ) : null}
+          <p className="mt-gutter-xs font-label text-[13px] font-medium text-light-secondary tabular-nums">
+            {formatPrice(cake.priceAgorot)}
+          </p>
         </div>
       </Link>
     );
@@ -55,7 +58,7 @@ export function CakeCard({ cake, variant, titleAs }: CakeCardProps) {
   }
 
   return (
-    <article className="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg overflow-hidden flex flex-col">
+    <article className="bg-white rounded-[2px] shadow-card overflow-hidden flex flex-col">
       <CakeImage
         cake={cake}
         width={400}
@@ -64,15 +67,15 @@ export function CakeCard({ cake, variant, titleAs }: CakeCardProps) {
         className="w-full h-36"
       />
       <div className="p-gutter-sm flex-1 flex flex-col items-center text-center gap-gutter-xs">
-        <Title className="font-title text-title-md text-light-on-surface">{cake.name}</Title>
+        <Title className="font-label text-[16px] leading-tight font-medium text-ink">{cake.name}</Title>
         {cake.description ? (
           <p className="font-label text-label-sm text-light-on-surface-variant line-clamp-2">{cake.description}</p>
         ) : null}
-        <span className="font-mono text-mono-sm text-light-secondary tabular-nums">
+        <span className="font-label text-label-md font-medium text-light-secondary tabular-nums">
           {formatPrice(cake.priceAgorot)}
           {isMenu ? ` · ${cake.sizeLabel}` : null}
         </span>
-        <Button variant="tonal" size="sm" block={isMenu} onClick={choose} className="mt-auto">
+        <Button variant="primary" size="sm" block={isMenu} onClick={choose} className="mt-auto">
           בחרי עוגה
         </Button>
       </div>

@@ -141,6 +141,54 @@
   font-feature-settings: "liga";
 }
 
+/* `blush:` utilities apply only inside the customer layout (shared components keep their admin look). */
+@custom-variant blush (.blush &);
+
+/*
+ * Blush palette for the customer screens (same look as the home page).
+ * Scoped to the customer layout (app/(customer)/layout.tsx), so /admin keeps the prototype tokens.
+ * Mirrors BLUSH_PALETTE in lib/contrast.ts, whose test checks every text/background pair for WCAG AA.
+ */
+.blush {
+  --color-light-primary: #8c3a4b;
+  --color-light-on-primary: #ffffff;
+  --color-light-primary-container: #f0cfcd;
+  --color-light-on-primary-container: #4e1f28;
+  --color-light-secondary: #8c3a4b;
+  --color-light-on-secondary: #ffffff;
+  --color-light-secondary-container: #f6e1e0;
+  --color-light-on-secondary-container: #4e1f28;
+  --color-light-tertiary: #5b4a4c;
+  --color-light-on-tertiary: #ffffff;
+  --color-light-tertiary-container: #ede3e3;
+  --color-light-on-tertiary-container: #3a2e30;
+  --color-light-background: #ffffff;
+  --color-light-on-background: #1a1a1a;
+  --color-light-surface: #ffffff;
+  --color-light-surface-bright: #ffffff;
+  --color-light-surface-dim: #efdddc;
+  --color-light-surface-container-lowest: #ffffff;
+  --color-light-surface-container-low: #fbf3f2;
+  --color-light-surface-container: #f7eceb;
+  --color-light-surface-container-high: #f3e4e3;
+  --color-light-surface-container-highest: #efdddc;
+  --color-light-surface-variant: #f5e6e5;
+  --color-light-on-surface: #1a1a1a;
+  --color-light-on-surface-variant: #616161;
+  --color-light-outline: #8a7a7c;
+  --color-light-outline-variant: #eee4e4;
+
+  /* Cards and tiles: the home page's 2px corners. Pills (rounded-full) are unchanged. */
+  --radius: 2px;
+  --radius-md: 2px;
+  --radius-lg: 2px;
+
+  /* Home fonts: serif headings (Playfair for Latin, Frank Ruhl for Hebrew), Heebo for numbers too. */
+  --font-display: var(--font-playfair), var(--font-frank-ruhl), Georgia, serif;
+  --font-headline: var(--font-playfair), var(--font-frank-ruhl), Georgia, serif;
+  --font-mono: var(--font-heebo), sans-serif;
+}
+
 @layer base {
   * {
     @apply border-light-outline-variant;
