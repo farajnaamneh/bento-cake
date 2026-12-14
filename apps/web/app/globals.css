@@ -106,6 +106,15 @@
   --text-mono-sm--line-height: 16px;
   --text-mono-sm--font-weight: 500;
 
+  /* Blush showcase template (home page). Pink lives only in the hero photo layers;
+     UI uses white, ink and the AA grey. */
+  --color-blush-bg: #f0cfcd;
+  --color-blush-deep: #e9bdbb;
+  --color-ink: #1a1a1a;
+  --color-muted-aa: #6b6b6b;
+  --shadow-card: 0 1px 4px rgba(0, 0, 0, 0.08);
+  --font-showcase: var(--font-playfair), var(--font-frank-ruhl), Georgia, serif;
+
   --ease-state-change: ease-out;
   --ease-surface-enter: cubic-bezier(0.2, 0, 0, 1);
   --ease-surface-exit: cubic-bezier(0.3, 0, 1, 1);

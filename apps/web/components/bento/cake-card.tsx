@@ -1,17 +1,17 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { Cake } from "@bento/shared";
 import { formatPrice } from "@/lib/format";
-import { cn } from "@/lib/utils";
 import { Button } from "./button";
 import { CakeImage } from "./cake-image";
 import { useOrderDraft } from "./order-draft";
 
 type CakeCardProps = {
   cake: Cake;
-  /** "home": compact card on the welcome screen. "menu": menu card with size. */
-  variant: "home" | "menu";
+  /** "showcase": small white card in the home page row (blush showcase template). "menu": menu card with size. */
+  variant: "showcase" | "menu";
   /** Heading level of the cake name. Default: h2 on the menu, h3 on home. Use h3 under a menu section heading. */
   titleAs?: "h2" | "h3";
 };
@@ -21,6 +21,33 @@ export function CakeCard({ cake, variant, titleAs }: CakeCardProps) {
   const { update } = useOrderDraft();
   const isMenu = variant === "menu";
   const Title = titleAs ?? (isMenu ? "h2" : "h3");
+
+  if (variant === "showcase") {
+    // The whole card is the link. It picks the cake in the draft, like the menu's "בחרי עוגה" button.
+    return (
+      <Link
+        href={`/cakes/${cake.id}`}
+        onClick={() => update({ cakeId: cake.id })}
+        className="block shrink-0 basis-[calc((100%-30px)/4)] min-w-28 bg-white rounded-[2px] shadow-card overflow-hidden text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+      >
+        <CakeImage
+          cake={cake}
+          width={224}
+          height={249}
+          sizes="112px"
+          className="block w-full aspect-[0.9] h-auto"
+        />
+        <div className="px-gutter-sm pt-[10px] pb-[12px]">
+          <Title className="font-label text-[14px] leading-[1.2] font-medium text-ink">{cake.name}</Title>
+          {cake.description ? (
+            <p className="mt-gutter-sm font-label text-[12px] leading-[1.35] font-normal text-muted-aa line-clamp-2">
+              {cake.description}
+            </p>
+          ) : null}
+        </div>
+      </Link>
+    );
+  }
 
   function choose() {
     update({ cakeId: cake.id });
@@ -32,9 +59,9 @@ export function CakeCard({ cake, variant, titleAs }: CakeCardProps) {
       <CakeImage
         cake={cake}
         width={400}
-        height={isMenu ? 144 : 128}
+        height={144}
         sizes="(max-width: 448px) 50vw, 224px"
-        className={cn("w-full", isMenu ? "h-36" : "h-32")}
+        className="w-full h-36"
       />
       <div className="p-gutter-sm flex-1 flex flex-col items-center text-center gap-gutter-xs">
         <Title className="font-title text-title-md text-light-on-surface">{cake.name}</Title>

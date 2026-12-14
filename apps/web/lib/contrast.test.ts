@@ -1,0 +1,48 @@
+import { describe, expect, it } from "vitest";
+import {
+  HERO_SCRIM_ALPHA,
+  HERO_SCRIM_RGB,
+  WHITE,
+  blend,
+  contrastRatio,
+  hexToRgb,
+  relativeLuminance,
+} from "./contrast";
+
+describe("contrastRatio", () => {
+  it("is 21 for black on white and 1 for equal colours", () => {
+    expect(contrastRatio([0, 0, 0], WHITE)).toBeCloseTo(21, 5);
+    expect(contrastRatio(WHITE, WHITE)).toBe(1);
+  });
+  it("matches the luminance of white", () => {
+    expect(relativeLuminance(WHITE)).toBeCloseTo(1, 5);
+  });
+});
+
+describe("home hero overlay", () => {
+  // The brightest pixel a photo can have is pure white. If white text passes over the scrim
+  // on a white pixel, it passes over every pixel of any hero photo.
+  it("keeps white text at WCAG AA (4.5:1) over the worst-case photo pixel", () => {
+    const worst = blend(HERO_SCRIM_RGB, HERO_SCRIM_ALPHA, WHITE);
+    expect(contrastRatio(WHITE, worst)).toBeGreaterThanOrEqual(4.5);
+  });
+  it("would fail on the template's plain blush background", () => {
+    expect(contrastRatio(WHITE, hexToRgb("#F0CFCD"))).toBeLessThan(3);
+  });
+});
+
+describe("showcase card description grey", () => {
+  it("the template grey #9A9A9A fails AA on white", () => {
+    expect(contrastRatio(hexToRgb("#9A9A9A"), WHITE)).toBeLessThan(4.5);
+  });
+  it("the grey we use, #6B6B6B, passes AA on white", () => {
+    expect(contrastRatio(hexToRgb("#6B6B6B"), WHITE)).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe("hexToRgb", () => {
+  it("parses #RRGGBB and rejects other input", () => {
+    expect(hexToRgb("#F0CFCD")).toEqual([240, 207, 205]);
+    expect(() => hexToRgb("pink")).toThrow();
+  });
+});

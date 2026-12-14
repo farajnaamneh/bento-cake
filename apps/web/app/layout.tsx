@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Frank_Ruhl_Libre, Heebo, Spline_Sans_Mono } from "next/font/google";
+import { Frank_Ruhl_Libre, Heebo, Playfair_Display, Spline_Sans_Mono } from "next/font/google";
 import "./globals.css";
 
 const frankRuhl = Frank_Ruhl_Libre({
@@ -11,8 +11,16 @@ const frankRuhl = Frank_Ruhl_Libre({
 
 const heebo = Heebo({
   subsets: ["hebrew", "latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["300", "400", "500", "600", "700"],
   variable: "--font-heebo",
+  display: "swap",
+});
+
+// Latin serif for the "Bento.cake" title on the home hero (blush showcase template).
+const playfair = Playfair_Display({
+  subsets: ["latin"],
+  weight: ["600"],
+  variable: "--font-playfair",
   display: "swap",
 });
 
@@ -38,7 +46,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html
       lang="he"
       dir="rtl"
-      className={`${frankRuhl.variable} ${heebo.variable} ${splineMono.variable}`}
+      className={`${frankRuhl.variable} ${heebo.variable} ${playfair.variable} ${splineMono.variable}`}
     >
       <head>
         {/* Icon font used by the prototype. next/font cannot load its FILL axis.
