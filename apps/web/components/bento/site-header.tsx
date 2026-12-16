@@ -14,7 +14,7 @@ export function SiteLogo({ tone }: { tone: "light" | "dark" }) {
       }`}
       style={{ color: ink }}
     >
-      <svg viewBox="0 0 30 30" className="size-[30px]" aria-hidden="true">
+      <svg viewBox="0 0 30 30" className="size-[30px] wide:size-[36px]" aria-hidden="true">
         <circle cx="15" cy="15" r="13" fill={tone === "light" ? "#fff" : "#f0cfcd"} />
         <path
           d="M9 17c2-5 10-5 12 0M11 13c1-3 7-3 8 0"
@@ -23,7 +23,7 @@ export function SiteLogo({ tone }: { tone: "light" | "dark" }) {
           fill="none"
         />
       </svg>
-      <span className="font-showcase text-[11px] leading-none" dir="ltr">
+      <span className="font-showcase text-[11px] wide:text-[15px] leading-none" dir="ltr">
         Bento.cake
       </span>
     </Link>
@@ -37,7 +37,7 @@ export function SiteLogo({ tone }: { tone: "light" | "dark" }) {
 export function SiteHeader() {
   const questionsHref = whatsappHref();
   return (
-    <header className="relative bg-white text-ink px-gutter-md py-gutter-sm flex items-center justify-between border-b border-[#eee4e4]">
+    <header className="relative bg-white text-ink px-gutter-md py-gutter-sm flex items-center justify-between border-b border-[#eee4e4] wide:hidden">
       <SiteLogo tone="dark" />
       <div className="flex items-center gap-[14px]">
         {questionsHref ? (

@@ -46,6 +46,18 @@ export function heroScrimCss(opacityShare = 1): string {
   return `rgba(${r},${g},${b},${HERO_SCRIM_ALPHA * opacityShare})`;
 }
 
+/** Template blush laid over the hero photo, under the scrim: stronger on phones than on the desktop hero. */
+export const HERO_TINT_ALPHA = { phone: 0.35, wide: 0.12 } as const;
+
+/**
+ * Scrims of the desktop hero (D-51). The text must stay inside the full-strength part:
+ * up to 1023px the top 62% of the hero, from 1024px the middle 40% of its width.
+ */
+export const WIDE_HERO_SCRIM = {
+  tablet: `linear-gradient(to bottom, ${heroScrimCss()} 0, ${heroScrimCss()} 62%, ${heroScrimCss(0)} 92%)`,
+  desktop: `linear-gradient(to right, ${heroScrimCss(0)} 10%, ${heroScrimCss()} 30%, ${heroScrimCss()} 70%, ${heroScrimCss(0)} 90%)`,
+} as const;
+
 /**
  * Blush palette of the customer screens (app/globals.css, `.blush`). Keep both in step:
  * lib/contrast.test.ts checks that every text/background pair below meets WCAG AA.
@@ -82,6 +94,7 @@ export const BLUSH_TEXT_PAIRS: ReadonlyArray<readonly [BlushColor, BlushColor]> 
   ["white", "rose"],
   ["roseInk", "blush"],
   ["roseInk", "blushSoft"],
+  ["roseInk", "white"],
   ["tertiary", "white"],
   ["tertiary", "tertiaryContainer"],
 ];

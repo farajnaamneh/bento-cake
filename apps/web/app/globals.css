@@ -144,6 +144,30 @@
 /* `blush:` utilities apply only inside the customer layout (shared components keep their admin look). */
 @custom-variant blush (.blush &);
 
+/* Desktop layout (D-51): these apply only inside <CustomerScreen> while lib/wide-layout.ts is switched on.
+   Keep 48rem in step with WIDE_QUERY there. */
+@custom-variant wide {
+  @media (width >= 48rem) {
+    .wide & {
+      @slot;
+    }
+  }
+}
+@custom-variant wide-lg {
+  @media (width >= 64rem) {
+    .wide & {
+      @slot;
+    }
+  }
+}
+@custom-variant wide-xl {
+  @media (width >= 80rem) {
+    .wide & {
+      @slot;
+    }
+  }
+}
+
 /*
  * Blush palette for the customer screens (same look as the home page).
  * Scoped to the customer layout (app/(customer)/layout.tsx), so /admin keeps the prototype tokens.
