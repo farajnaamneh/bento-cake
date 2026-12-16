@@ -52,10 +52,12 @@ export const HERO_TINT_ALPHA = { phone: 0.35, wide: 0.12 } as const;
 /**
  * Scrims of the desktop hero (D-51). The text must stay inside the full-strength part:
  * up to 1023px the top 62% of the hero, from 1024px the middle 40% of its width.
+ * 1em is the hero title's font size. The em limits only take over when the visitor enlarges the text,
+ * so the full-strength part grows with it. The layers must have the same font size as the title.
  */
 export const WIDE_HERO_SCRIM = {
-  tablet: `linear-gradient(to bottom, ${heroScrimCss()} 0, ${heroScrimCss()} 62%, ${heroScrimCss(0)} 92%)`,
-  desktop: `linear-gradient(to right, ${heroScrimCss(0)} 10%, ${heroScrimCss()} 30%, ${heroScrimCss()} 70%, ${heroScrimCss(0)} 90%)`,
+  tablet: `linear-gradient(to bottom, ${heroScrimCss()} 0, ${heroScrimCss()} max(62%, 3.7em), ${heroScrimCss(0)} max(92%, 30% + 3.7em))`,
+  desktop: `linear-gradient(to right, ${heroScrimCss(0)} min(10%, 30% - 2.7em), ${heroScrimCss()} min(30%, 50% - 2.7em), ${heroScrimCss()} max(70%, 50% + 2.7em), ${heroScrimCss(0)} max(90%, 70% + 2.7em))`,
 } as const;
 
 /**
