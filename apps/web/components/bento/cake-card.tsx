@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { Cake } from "@bento/shared";
 import { formatPrice } from "@/lib/format";
+import { WIDE_LAYOUT, WIDE_QUERY } from "@/lib/wide-layout";
 import { Button } from "./button";
 import { CakeImage } from "./cake-image";
 import { useOrderDraft } from "./order-draft";
@@ -28,23 +29,23 @@ export function CakeCard({ cake, variant, titleAs }: CakeCardProps) {
       <Link
         href={`/cakes/${cake.id}`}
         onClick={() => update({ cakeId: cake.id })}
-        className="block shrink-0 basis-[calc((100%-30px)/4)] min-w-28 bg-white rounded-[2px] shadow-card overflow-hidden text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+        className="block shrink-0 basis-[calc((100%-30px)/4)] min-w-28 bg-white rounded-[2px] shadow-card overflow-hidden text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink wide:flex wide:flex-col wide:min-w-0"
       >
         <CakeImage
           cake={cake}
           width={224}
           height={249}
-          sizes="112px"
+          sizes={WIDE_LAYOUT ? `${WIDE_QUERY} 282px, 112px` : "112px"}
           className="block w-full aspect-[0.9] h-auto"
         />
-        <div className="px-gutter-sm pt-[10px] pb-[12px]">
-          <Title className="font-label text-[14px] leading-[1.2] font-medium text-ink">{cake.name}</Title>
+        <div className="px-gutter-sm pt-[10px] pb-[12px] wide:flex-1 wide:flex wide:flex-col wide:px-[12px] wide:pt-[12px] wide:pb-[16px] wide-lg:px-[16px] wide-lg:pt-[16px] wide-lg:pb-[20px]">
+          <Title className="font-label text-[14px] leading-[1.2] font-medium text-ink wide:text-[16px] wide-lg:text-[18px]">{cake.name}</Title>
           {cake.description ? (
-            <p className="mt-gutter-sm font-label text-[12px] leading-[1.35] font-normal text-muted-aa line-clamp-2">
+            <p className="mt-gutter-sm font-label text-[12px] leading-[1.35] font-normal text-muted-aa line-clamp-2 wide:line-clamp-none wide:text-[14px] wide:leading-[1.45]">
               {cake.description}
             </p>
           ) : null}
-          <p className="mt-gutter-xs font-label text-[13px] font-medium text-light-secondary tabular-nums">
+          <p className="mt-gutter-xs font-label text-[13px] font-medium text-light-secondary tabular-nums wide:mt-auto wide:pt-[12px] wide:text-[17px]">
             {formatPrice(cake.priceAgorot)}
           </p>
         </div>

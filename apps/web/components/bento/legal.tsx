@@ -20,7 +20,7 @@ export const HOW_TO_CANCEL_ID = "how-to-cancel";
 /** Thin footer with the legal links, rendered under every customer screen. */
 export function LegalFooter() {
   return (
-    <footer className="px-page-margin py-gutter-sm border-t border-light-outline-variant bg-light-surface">
+    <footer className="px-page-margin py-gutter-sm border-t border-light-outline-variant bg-light-surface wide:hidden">
       <nav
         aria-label="מסמכים משפטיים"
         className="flex flex-wrap items-center justify-center gap-x-gutter-md gap-y-gutter-xs font-label text-label-sm text-light-on-surface-variant"
