@@ -33,6 +33,9 @@ const heroScrim = `linear-gradient(to bottom, ${heroScrimCss()} 0, ${heroScrimCs
 const pillClass =
   "inline-flex items-center min-h-11 px-gutter-md rounded-full border border-white/85 bg-transparent font-label text-[13px] leading-[1.4] font-normal text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white wide:min-h-12 wide:px-[26px] wide:text-[16px] wide:hover:bg-white/10";
 
+// Shared by the title and its dark layers: WIDE_HERO_SCRIM is measured in em of the title.
+const wideTitleSize = "wide:text-[72px] wide-xl:text-[92px]";
+
 const HERO_ALT = "עוגת בנטו פירות יער ומסקרפונה";
 const heroStillClass = "object-cover wide:object-right wide-lg:object-center";
 
@@ -64,7 +67,7 @@ export default async function WelcomePage() {
         <div aria-hidden="true" className="absolute inset-0 bg-blush-bg/35 wide:hidden" />
         <div aria-hidden="true" className="absolute inset-0 wide:hidden" style={{ backgroundImage: heroScrim }} />
         {WIDE_LAYOUT ? (
-          <div aria-hidden="true" className="hidden wide:block absolute inset-0">
+          <div aria-hidden="true" className={cn("hidden wide:block absolute inset-0", wideTitleSize)}>
             <div className="absolute inset-0 bg-blush-bg" style={{ opacity: HERO_TINT_ALPHA.wide }} />
             <div className="absolute inset-0 wide-lg:hidden" style={{ backgroundImage: WIDE_HERO_SCRIM.tablet }} />
             <div
@@ -104,7 +107,7 @@ export default async function WelcomePage() {
         </header>
 
         <div className="absolute top-[85px] inset-x-0 z-[5] px-gutter-lg text-center text-white wide:relative wide:top-0 wide:self-start wide:py-[44px] wide-lg:self-center">
-          <h1 className="font-showcase text-[48px] leading-none font-semibold tracking-[0.5px] wide:text-[72px] wide-xl:text-[92px]" dir="ltr">
+          <h1 className={`font-showcase text-[48px] leading-none font-semibold tracking-[0.5px] ${wideTitleSize}`} dir="ltr">
             Bento.cake
           </h1>
           <p className="mt-[6px] font-body text-[20px] leading-[1.25] font-light text-balance wide:mt-[12px] wide:text-[22px] wide:leading-[1.35] wide-lg:mt-[16px] wide-lg:text-[24px]">

@@ -36,8 +36,15 @@ describe("home hero overlay", () => {
   });
   it("uses the tested scrim strength behind the text of the desktop hero", () => {
     const full = `rgba(${HERO_SCRIM_RGB.join(",")},${HERO_SCRIM_ALPHA})`;
-    expect(WIDE_HERO_SCRIM.tablet).toContain(`${full} 0, ${full} 62%`);
-    expect(WIDE_HERO_SCRIM.desktop).toContain(`${full} 30%, ${full} 70%`);
+    expect(WIDE_HERO_SCRIM.tablet).toContain(`${full} 0, ${full} max(62%, 3.7em)`);
+    expect(WIDE_HERO_SCRIM.desktop).toContain(`${full} min(30%, 50% - 2.7em), ${full} max(70%, 50% + 2.7em)`);
+  });
+  it("keeps the desktop hero unchanged at normal text size", () => {
+    // [width, title font size] at the edges of each layout.
+    for (const [width, em] of [[1024, 72], [1279, 72], [1280, 92], [1920, 92]] as const) {
+      expect(width / 2 - 2.7 * em, `${width}px`).toBeGreaterThanOrEqual(width * 0.3);
+    }
+    for (const height of [768 / 1.5, 1023 / 1.5]) expect(3.7 * 72).toBeLessThanOrEqual(height * 0.62);
   });
   it("would fail on the template's plain blush background", () => {
     expect(contrastRatio(WHITE, hexToRgb("#F0CFCD"))).toBeLessThan(3);
