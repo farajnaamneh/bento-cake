@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
+import { homeSections } from "@/lib/home-sections";
 
 type SiteMenuProps = {
   /** WhatsApp link for questions, or null while no number is set (then the item is hidden). */
@@ -49,6 +50,12 @@ export function SiteMenu({ questionsHref, tone = "light" }: SiteMenuProps) {
 
   const close = () => setOpen(false);
 
+  /** For links to a home section: returning focus to the menu button would scroll back to the top. */
+  function closeToSection() {
+    wasOpen.current = false;
+    setOpen(false);
+  }
+
   return (
     <>
       <button
@@ -90,6 +97,11 @@ export function SiteMenu({ questionsHref, tone = "light" }: SiteMenuProps) {
           <Link href="/date" aria-current={current("/date")} onClick={close} className={linkClass}>
             תאריכים
           </Link>
+          {homeSections().navLinks.map((link) => (
+            <Link key={link.href} href={link.href} onClick={closeToSection} className={linkClass}>
+              {link.label}
+            </Link>
+          ))}
           {questionsHref ? (
             <a href={questionsHref} target="_blank" rel="noopener noreferrer" onClick={close} className={linkClass}>
               שאלות

@@ -4,12 +4,14 @@ import { cakeListResponseSchema, type Cake } from "@bento/shared";
 import { CakeCard } from "@/components/bento/cake-card";
 import { Icon } from "@/components/bento/icon";
 import { HeroReel } from "@/components/bento/hero-reel";
+import { HomeSections } from "@/components/bento/home-sections";
 import { HOW_TO_CANCEL_ID } from "@/components/bento/legal";
 import { SiteMenu } from "@/components/bento/site-menu";
 import { apiFetch } from "@/lib/api";
 import { businessDetail } from "@/lib/business";
 import { heroScrimCss } from "@/lib/contrast";
 import { whatsappHref } from "@/lib/format";
+import { homeSections } from "@/lib/home-sections";
 import { BUSINESS, HERO_IMAGE } from "@/lib/mock-data";
 
 /** First menu cakes for the home row. The home page still renders if the API is down. */
@@ -140,6 +142,8 @@ export default async function WelcomePage() {
           ביטול הזמנה
         </Link>
       </footer>
+
+      <HomeSections sections={homeSections()} />
     </div>
   );
 }

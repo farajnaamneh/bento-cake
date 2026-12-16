@@ -32,8 +32,30 @@ export const BUSINESS_DETAILS: BusinessDetails = {
   email: null,
 };
 
-/** The detail to show, or null when the owner has not provided it (a blank string counts as missing). */
+export type AboutContent = {
+  /** The bakery's own words for "על המאפייה" on the home page. The section stays hidden while this is null. */
+  text: string | null;
+  /** Optional photo beside the text, from public/. */
+  photo: { src: string; alt: string } | null;
+};
+
+export const ABOUT: AboutContent = { text: null, photo: null };
+
+// Leftovers that must never reach a customer: "[...]" markers, unfinished wording, the demo address and
+// phone numbers such as 050-0000000. This cannot recognise every invented value, so the owner still confirms.
+const PLACEHOLDER_PATTERNS = [/[[\]]/, /\bdemo\b/i, /חסר/, /להשלמה/, /דיזנגוף 112/, /0(?:[-\s]?0){6}(?!\d)/];
+
+export function isPlaceholder(value: string): boolean {
+  return PLACEHOLDER_PATTERNS.some((pattern) => pattern.test(value));
+}
+
+/** The trimmed value, or null when it is missing, blank or a placeholder. */
+export function realValue(value: string | null): string | null {
+  const trimmed = value?.trim();
+  return trimmed && !isPlaceholder(trimmed) ? trimmed : null;
+}
+
+/** The detail to show, or null when the owner has not provided it (blank and placeholder values count as missing). */
 export function businessDetail(field: BusinessField, details: BusinessDetails = BUSINESS_DETAILS): string | null {
-  const value = details[field]?.trim();
-  return value ? value : null;
+  return realValue(details[field]);
 }
