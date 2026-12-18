@@ -1,6 +1,6 @@
 // Desktop layout of the customer screens (D-51). It is built switched off, and SWITCHED_ON is the only
 // line to change when it goes live (or has to go back). For local work: NEXT_PUBLIC_WIDE_LAYOUT=1.
-const SWITCHED_ON = false;
+const SWITCHED_ON = true;
 
 /**
  * True: <CustomerScreen> adds the `wide` class, which turns on the `wide:` utilities of app/globals.css.
