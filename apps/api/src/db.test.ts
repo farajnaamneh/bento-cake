@@ -90,11 +90,11 @@ describe.skipIf(!url)("database (bento_test)", () => {
   });
 
   describe("seed", () => {
-    it("gives 5 active cakes, priced in agorot", async () => {
+    it("gives the bakery's 9 products, priced in agorot", async () => {
       const cakes = await prisma.cake.findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" } });
-      expect(cakes).toHaveLength(5);
-      expect(cakes.map((c) => c.priceAgorot)).toEqual([12000, 13000, 11000, 14000, 14000]);
-      expect(await prisma.cake.count()).toBe(5);
+      expect(cakes).toHaveLength(9);
+      expect(cakes.map((c) => c.priceAgorot)).toEqual([35000, 30000, 25000, 15000, 15000, 21000, 10000, 20000, 7000]);
+      expect(await prisma.cake.count()).toBe(9);
     });
 
     it("gives one settings row, a closed Saturday and five pickup times", async () => {

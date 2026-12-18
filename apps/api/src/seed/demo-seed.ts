@@ -1,5 +1,5 @@
 // Demo data for local development and the admin screen.
-// Matches apps/web/lib/mock-data.ts (cakes, prices, images, pickup times, admin orders).
+// Cakes are the bakery's products (photos in apps/web/public/images/products); the orders are invented.
 // Re-runnable: every row is upserted by a fixed id or a unique key.
 // Rows the owner edits in Prisma Studio (settings, weekly hours, pickup times, closed dates, sections,
 // cakes) are only created when missing, never updated: render.free.yaml runs this seed on every
@@ -10,12 +10,25 @@ import { toDbDate, toDbTime, type PrismaClient } from "../db";
 
 /** Fixed ids so re-running the seed updates rows instead of adding new ones. */
 const CAKE_IDS = {
-  chocolate: "00000000-0000-4000-8000-000000000001",
-  berry: "00000000-0000-4000-8000-000000000002",
-  vanilla: "00000000-0000-4000-8000-000000000003",
-  glutenFree: "00000000-0000-4000-8000-000000000004",
-  vegan: "00000000-0000-4000-8000-000000000005",
+  birthday22: "00000000-0000-4000-8000-000000000101",
+  birthday20: "00000000-0000-4000-8000-000000000102",
+  bakedCheesecake: "00000000-0000-4000-8000-000000000103",
+  tiramisu: "00000000-0000-4000-8000-000000000104",
+  redVelvet: "00000000-0000-4000-8000-000000000105",
+  petitFours: "00000000-0000-4000-8000-000000000106",
+  basbousa: "00000000-0000-4000-8000-000000000107",
+  sanSebastian: "00000000-0000-4000-8000-000000000108",
+  cheesecakeBar: "00000000-0000-4000-8000-000000000109",
 } as const;
+
+/** The 5 demo cakes of the first versions. The migration load_bakery_menu takes them off the menu. */
+export const RETIRED_DEMO_CAKE_IDS = [
+  "00000000-0000-4000-8000-000000000001",
+  "00000000-0000-4000-8000-000000000002",
+  "00000000-0000-4000-8000-000000000003",
+  "00000000-0000-4000-8000-000000000004",
+  "00000000-0000-4000-8000-000000000005",
+] as const;
 
 /** Menu sections (D-49), in menu order. Names chosen by the owner. */
 export const DEMO_SECTIONS = [
@@ -24,58 +37,21 @@ export const DEMO_SECTIONS = [
   { id: "00000000-0000-4000-8000-0000000000d3", name: "אהבה וזוגיות" },
   { id: "00000000-0000-4000-8000-0000000000d4", name: "חגים ואירועים" },
 ] as const;
-const [BIRTHDAYS, KIDS, LOVE, HOLIDAYS] = DEMO_SECTIONS;
+// "לילדים" has no product yet, so the menu hides it (it is kept for later).
+const [BIRTHDAYS, , LOVE, HOLIDAYS] = DEMO_SECTIONS;
 
-const SIZE_LABEL = 'קוטר 10 ס"מ';
-
-// DEMO: owner must confirm (README open questions) — real prices.
-// DEMO: the section of each cake is a placeholder until the owner sends the real cakes.
+// The bakery's products, approved by the owner. Allergens are not known yet (null: the site shows "ask us").
+// Keep in step with prisma/migrations/20261218130000_load_bakery_menu, which loads the same rows (a test checks it).
 export const DEMO_CAKES = [
-  {
-    id: CAKE_IDS.chocolate,
-    name: "עוגת בנטו שוקולד",
-    description: "שוקולד מריר עשיר עם שכבות קרם גנאש קטיפתי, נאפית במיוחד למועד האיסוף שלך.",
-    allergens: "גלוטן, חלב, ביצים",
-    priceAgorot: 12000,
-    imageUrl: "/images/cake_chocolate.jpg",
-    sectionId: BIRTHDAYS.id,
-  },
-  {
-    id: CAKE_IDS.berry,
-    name: "עוגת בנטו פירות יער",
-    description: "עוגת וניל אוורירית עם קרם מסקרפונה עדין ותותי יער טריים.",
-    allergens: "גלוטן, חלב, ביצים",
-    priceAgorot: 13000,
-    imageUrl: "/images/cake_berry.jpg",
-    sectionId: LOVE.id,
-  },
-  {
-    id: CAKE_IDS.vanilla,
-    name: "עוגת בנטו וניל",
-    description: "עוגת ספוג וניל מדגסקר קלאסית בציפוי קרם חמאה שוויצרי חלק.",
-    allergens: "גלוטן, חלב, ביצים",
-    priceAgorot: 11000,
-    imageUrl: "/images/cake_vanilla.jpg",
-    sectionId: BIRTHDAYS.id,
-  },
-  {
-    id: CAKE_IDS.glutenFree,
-    name: "עוגת בנטו ללא גלוטן",
-    description: "עוגת שקדים נימוחה עם גנאש שוקולד לבן, נאפית בסביבה נקייה מגלוטן.",
-    allergens: "שקדים, חלב, ביצים",
-    priceAgorot: 14000,
-    imageUrl: "/images/cake_gluten_free.jpg",
-    sectionId: HOLIDAYS.id,
-  },
-  {
-    id: CAKE_IDS.vegan,
-    name: "עוגת בנטו טבעונית",
-    description: "עוגת שוקולד עשירה על בסיס קרם קוקוס ושוקולד מריר איכותי, ללא מוצרי חלב וביצים.",
-    allergens: "גלוטן, קוקוס",
-    priceAgorot: 14000,
-    imageUrl: "/images/cake_vegan.jpg",
-    sectionId: KIDS.id,
-  },
+  { id: CAKE_IDS.birthday22, name: "עוגת יום הולדת", description: "עוגה בציפוי קרם לבן עם לבבות ורודים וסרט ורוד.", sizeLabel: 'קוטר 22 ס"מ', priceAgorot: 35000, imageUrl: "/images/products/birthday-22cm.webp", extrasNote: "תוספות אחרות בתוספת תשלום", sectionId: BIRTHDAYS.id },
+  { id: CAKE_IDS.birthday20, name: "עוגת יום הולדת", description: "עוגה בציפוי קרם לבן, מעוטרת בוורדים מקרם.", sizeLabel: 'קוטר 20 ס"מ', priceAgorot: 30000, imageUrl: "/images/products/birthday-20cm.webp", extrasNote: null, sectionId: BIRTHDAYS.id },
+  { id: CAKE_IDS.bakedCheesecake, name: "עוגת גבינה אפויה", description: "עוגת גבינה אפויה עם זר קרם ופירות יער מעל.", sizeLabel: null, priceAgorot: 25000, imageUrl: "/images/products/baked-cheesecake.webp", extrasNote: null, sectionId: BIRTHDAYS.id },
+  { id: CAKE_IDS.tiramisu, name: "טירמיסו", description: "טירמיסו במגש, באבקת קקאו.", sizeLabel: null, priceAgorot: 15000, imageUrl: "/images/products/tiramisu.webp", extrasNote: null, sectionId: LOVE.id },
+  { id: CAKE_IDS.redVelvet, name: "רד וולווט", description: "רד וולווט במגש, עם פירורי עוגה אדומים מעל.", sizeLabel: null, priceAgorot: 15000, imageUrl: "/images/products/red-velvet.webp", extrasNote: null, sectionId: LOVE.id },
+  { id: CAKE_IDS.petitFours, name: "מגש פטיפורים", description: "מגש פטיפורים במגוון סוגים.", sizeLabel: "30 יחידות", priceAgorot: 21000, imageUrl: "/images/products/petit-four-tray.webp", extrasNote: null, sectionId: HOLIDAYS.id },
+  { id: CAKE_IDS.basbousa, name: "בסבוסה", description: "בסבוסה אפויה במגש.", sizeLabel: null, priceAgorot: 10000, imageUrl: "/images/products/basbousa.webp", extrasNote: null, sectionId: HOLIDAYS.id },
+  { id: CAKE_IDS.sanSebastian, name: "עוגת סן סבסטיאן", description: "עוגת גבינה בסגנון סן סבסטיאן, עם תותים ואוכמניות מעל.", sizeLabel: null, priceAgorot: 20000, imageUrl: "/images/products/san-sebastian.webp", extrasNote: null, sectionId: HOLIDAYS.id },
+  { id: CAKE_IDS.cheesecakeBar, name: "פס עוגת גבינה אפויה עם תחתית בתי בר", description: "פס עוגת גבינה עם תותים ואוכמניות.", sizeLabel: null, priceAgorot: 7000, imageUrl: "/images/products/cheesecake-bar.webp", extrasNote: null, sectionId: HOLIDAYS.id },
 ] as const;
 
 export const DEMO_SETTINGS = {
@@ -115,14 +91,14 @@ type DemoOrder = {
   status: "in_preparation" | "ready" | "collected" | "not_collected";
 };
 
-// The first four are ADMIN_ORDERS in mock-data.ts. 1038 and 1042 add the other statuses and sources.
+// Invented demo orders, one per status and source (the first four were ADMIN_ORDERS in mock-data.ts).
 export const DEMO_ORDERS: readonly DemoOrder[] = [
-  { orderNumber: 1038, pickupDate: "2026-11-25", pickupTime: "18:00", cakeId: CAKE_IDS.vegan, cakeMessage: null, customerNote: null, customer: { name: "רון", phone: "053-6610038" }, source: "phone", status: "not_collected" },
-  { orderNumber: 1039, pickupDate: "2026-11-29", pickupTime: "12:00", cakeId: CAKE_IDS.glutenFree, cakeMessage: "בהצלחה!", customerNote: null, customer: { name: "טל", phone: "054-7120033" }, source: "app", status: "in_preparation" },
-  { orderNumber: 1040, pickupDate: "2026-11-27", pickupTime: "10:00", cakeId: CAKE_IDS.vanilla, cakeMessage: "יום הולדת שמח", customerNote: null, customer: { name: "מיכל", phone: "050-4821001" }, source: "whatsapp", status: "in_preparation" },
-  { orderNumber: 1041, pickupDate: "2026-11-27", pickupTime: "12:00", cakeId: CAKE_IDS.berry, cakeMessage: null, customerNote: "קרם בהיר", customer: { name: "יוסי", phone: "052-8812002" }, source: "app", status: "ready" },
-  { orderNumber: 1042, pickupDate: "2026-11-26", pickupTime: "14:00", cakeId: CAKE_IDS.chocolate, cakeMessage: "מזל טוב", customerNote: null, customer: { name: "שירה", phone: "058-3390042" }, source: "whatsapp", status: "collected" },
-  { orderNumber: 1043, pickupDate: "2026-11-27", pickupTime: "16:00", cakeId: CAKE_IDS.chocolate, cakeMessage: "מזל טוב דנה", customerNote: null, customer: { name: "נועה", phone: "050-4821930" }, source: "app", status: "in_preparation" },
+  { orderNumber: 1038, pickupDate: "2026-11-25", pickupTime: "18:00", cakeId: CAKE_IDS.sanSebastian, cakeMessage: null, customerNote: null, customer: { name: "רון", phone: "053-6610038" }, source: "phone", status: "not_collected" },
+  { orderNumber: 1039, pickupDate: "2026-11-29", pickupTime: "12:00", cakeId: CAKE_IDS.petitFours, cakeMessage: "בהצלחה!", customerNote: null, customer: { name: "טל", phone: "054-7120033" }, source: "app", status: "in_preparation" },
+  { orderNumber: 1040, pickupDate: "2026-11-27", pickupTime: "10:00", cakeId: CAKE_IDS.birthday20, cakeMessage: "יום הולדת שמח", customerNote: null, customer: { name: "מיכל", phone: "050-4821001" }, source: "whatsapp", status: "in_preparation" },
+  { orderNumber: 1041, pickupDate: "2026-11-27", pickupTime: "12:00", cakeId: CAKE_IDS.tiramisu, cakeMessage: null, customerNote: "קרם בהיר", customer: { name: "יוסי", phone: "052-8812002" }, source: "app", status: "ready" },
+  { orderNumber: 1042, pickupDate: "2026-11-26", pickupTime: "14:00", cakeId: CAKE_IDS.birthday22, cakeMessage: "מזל טוב", customerNote: null, customer: { name: "שירה", phone: "058-3390042" }, source: "whatsapp", status: "collected" },
+  { orderNumber: 1043, pickupDate: "2026-11-27", pickupTime: "16:00", cakeId: CAKE_IDS.birthday22, cakeMessage: "מזל טוב דנה", customerNote: null, customer: { name: "נועה", phone: "050-4821930" }, source: "app", status: "in_preparation" },
 ];
 
 /** Deterministic uuid for the demo hold of an order number, e.g. 1043 -> ...-000000001043. */
@@ -168,7 +144,7 @@ export async function seedDemoData(prisma: PrismaClient): Promise<void> {
 
   const cakePrices = new Map<string, number>();
   for (const [index, cake] of DEMO_CAKES.entries()) {
-    const data = { ...cake, sizeLabel: SIZE_LABEL, isActive: true, sortOrder: index + 1 };
+    const data = { ...cake, allergens: null, isActive: true, sortOrder: index + 1 };
     await prisma.cake.upsert({ where: { id: cake.id }, create: data, update: {} });
     cakePrices.set(cake.id, cake.priceAgorot);
   }
