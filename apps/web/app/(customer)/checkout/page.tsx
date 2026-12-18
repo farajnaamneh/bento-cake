@@ -135,7 +135,7 @@ export default function OrderSummaryPage() {
         >
           <header className="flex items-center gap-gutter-md pb-gutter-sm border-b border-light-outline-variant">
             {cake ? (
-              <CakeImage cake={cake} width={128} height={128} className="w-16 h-16 rounded-md shrink-0" />
+              <CakeImage cake={cake} width={128} height={128} cover className="w-16 h-16 rounded-md shrink-0" />
             ) : (
               <div className="w-16 h-16 rounded-md shrink-0 bg-light-surface-container" />
             )}
