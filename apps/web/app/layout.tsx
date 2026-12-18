@@ -33,7 +33,7 @@ const splineMono = Spline_Sans_Mono({
 
 export const metadata: Metadata = {
   title: "Bento.cake",
-  description: "עוגות בנטו שנאפות במיוחד בשבילך. בוחרים עוגה ושעת איסוף, ומשלמים מראש.",
+  description: "עוגות ומגשים מתוקים שנאפים במיוחד בשבילך. בוחרים עוגה, תאריך ושעת איסוף, ומקבלים אישור.",
 };
 
 export const viewport: Viewport = {

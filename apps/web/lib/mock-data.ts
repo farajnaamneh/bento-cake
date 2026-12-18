@@ -1,22 +1,7 @@
 // Demo data copied from the Stitch prototype (docs/prototype.html).
 // UI-only step (D-42): stages 3-6 replace this file with API calls.
-// Cake photos: the bakery's own, in public/images. Chocolate, gluten-free and vegan use temporary photos
-// of other bakes until real ones are added (same file names).
+// Cakes come from the API (cakes table); their photos are in public/images/products.
 // Shapes follow the future tables in docs/db-schema.md. Money is in agorot (integer).
-
-export type Cake = {
-  id: string;
-  name: string;
-  fullName: string;
-  shortDesc: string;
-  fullDesc: string;
-  allergens: string;
-  priceAgorot: number;
-  /** Photo under public/images, or null until the bakery has one (shows a placeholder). */
-  imageUrl: string | null;
-  /** Diet badge shown on the menu card. Filtering by it is v2. */
-  badge: string | null;
-};
 
 export type CalendarDay = {
   /** YYYY-MM-DD, Asia/Jerusalem. */
@@ -48,82 +33,10 @@ export type AdminOrder = {
 
 // Address and contact details live in lib/business.ts (real values only, null until the owner provides them).
 export const BUSINESS = {
-  cakeDiameter: '10 ס"מ',
   capacityPerSlot: 2,
   cancellationHours: 24,
   greetingMaxLength: 25,
 } as const;
-
-export const HERO_IMAGE = "/images/cake_berry.jpg";
-
-export const CAKES: readonly Cake[] = [
-  {
-    id: "chocolate",
-    name: "בנטו שוקולד",
-    fullName: "עוגת בנטו שוקולד",
-    shortDesc: "שוקולד מריר וקרם גנאש",
-    fullDesc: "שוקולד מריר עשיר עם שכבות קרם גנאש קטיפתי, נאפית במיוחד למועד האיסוף שלך.",
-    allergens: "גלוטן, חלב, ביצים",
-    priceAgorot: 12000,
-    imageUrl: "/images/cake_chocolate.jpg",
-    badge: null,
-  },
-  {
-    id: "berry",
-    name: "פירות יער",
-    fullName: "עוגת בנטו פירות יער",
-    shortDesc: "מסקרפונה ופירות יער טריים",
-    fullDesc: "עוגת וניל אוורירית עם קרם מסקרפונה עדין ותותי יער טריים.",
-    allergens: "גלוטן, חלב, ביצים",
-    priceAgorot: 13000,
-    imageUrl: HERO_IMAGE,
-    badge: null,
-  },
-  {
-    id: "vanilla",
-    name: "בנטו וניל",
-    fullName: "עוגת בנטו וניל",
-    shortDesc: "ספוג וניל וקרם חמאה קלאסי",
-    fullDesc: "עוגת ספוג וניל מדגסקר קלאסית בציפוי קרם חמאה שוויצרי חלק.",
-    allergens: "גלוטן, חלב, ביצים",
-    priceAgorot: 11000,
-    imageUrl: "/images/cake_vanilla.jpg",
-    badge: null,
-  },
-  {
-    id: "gluten-free",
-    name: "בנטו ללא גלוטן",
-    fullName: "עוגת בנטו ללא גלוטן",
-    shortDesc: "שקדים ושוקולד לבן",
-    fullDesc: "עוגת שקדים נימוחה עם גנאש שוקולד לבן, נאפית בסביבה נקייה מגלוטן.",
-    allergens: "שקדים, חלב, ביצים",
-    priceAgorot: 14000,
-    imageUrl: "/images/cake_gluten_free.jpg",
-    badge: "ללא גלוטן",
-  },
-  {
-    id: "vegan",
-    name: "בנטו טבעונית",
-    fullName: "עוגת בנטו טבעונית",
-    shortDesc: "שוקולד וקרם קוקוס",
-    fullDesc: "עוגת שוקולד עשירה על בסיס קרם קוקוס ושוקולד מריר איכותי, ללא מוצרי חלב וביצים.",
-    allergens: "גלוטן, קוקוס",
-    priceAgorot: 14000,
-    imageUrl: "/images/cake_vegan.jpg",
-    badge: "טבעוני",
-  },
-];
-
-export function findCake(id: string): Cake | undefined {
-  return CAKES.find((c) => c.id === id);
-}
-
-/** The draft's cake, or the first menu cake if the id is unknown. */
-export function draftCake(id: string): Cake {
-  const cake = findCake(id) ?? CAKES[0];
-  if (!cake) throw new Error("menu is empty");
-  return cake;
-}
 
 /** Three weeks shown by the calendar, starting on a Sunday. */
 export const CALENDAR_MONTH_LABEL = "נובמבר – דצמבר 2026";

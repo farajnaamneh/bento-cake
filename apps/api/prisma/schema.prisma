@@ -83,11 +83,14 @@ model Cake {
   id          String   @id @default(uuid()) @db.Uuid
   name        String
   description String
-  sizeLabel   String   @map("size_label")
+  /// Display text, shown on the cake page, checkout and order page only, e.g. 'קוטר 22 ס"מ' or "30 יחידות". Null = no size.
+  sizeLabel   String?  @map("size_label")
   priceAgorot Int      @map("price_agorot")
   imageUrl    String?  @map("image_url")
   /// Null = unknown: the site shows "ask us".
   allergens   String?
+  /// One extra line on the cake page only, e.g. "תוספות אחרות בתוספת תשלום". Null = none.
+  extrasNote  String?  @map("extras_note")
   isActive    Boolean  @default(true) @map("is_active")
   sortOrder   Int      @default(0) @map("sort_order")
   /// At most one section per cake (D-49). Null = shown last, under "עוד עוגות".

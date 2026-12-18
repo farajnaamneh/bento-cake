@@ -7,13 +7,21 @@ export const cakeSchema = z.object({
   id: z.uuid(),
   name: z.string().min(1),
   description: z.string(),
-  /** Display text, e.g. 'קוטר 10 ס"מ'. */
-  sizeLabel: z.string().min(1),
+  /**
+   * Display text, e.g. 'קוטר 22 ס"מ' or "30 יחידות". Null = no size. Shown on the cake page, checkout
+   * and order page only, never on the menu or home cards.
+   */
+  sizeLabel: z.string().min(1).nullable(),
   priceAgorot: z.number().int().nonnegative(),
   /** Photo path or URL, or null: the site then shows the default image. */
   imageUrl: z.string().min(1).nullable(),
   /** Null = unknown: the site shows "יש לשאול אותנו". */
   allergens: z.string().nullable(),
+  /**
+   * One extra line for the cake page only, e.g. "תוספות אחרות בתוספת תשלום". Null = none.
+   * Missing is read as null, so the site still works with an API that does not send it yet.
+   */
+  extrasNote: z.string().min(1).nullable().default(null),
   /** Menu section (D-49). Null = no section, or an inactive one: shown last, under "עוד עוגות". */
   sectionId: z.uuid().nullable(),
 });

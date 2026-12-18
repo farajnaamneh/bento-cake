@@ -1,6 +1,8 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
+import { cakeResponseSchema, type Cake } from "@bento/shared";
 import { AskWhatsApp } from "@/components/bento/ask-whatsapp";
 import { ButtonLink } from "@/components/bento/button";
 import { Card } from "@/components/bento/card";
@@ -10,16 +12,36 @@ import { SiteHeader } from "@/components/bento/site-header";
 import { BusinessDetail } from "@/components/bento/legal";
 import { useOrderDraft } from "@/components/bento/order-draft";
 import { SummaryRow } from "@/components/bento/summary-row";
+import { apiFetch } from "@/lib/api";
 import { pickupDateLabel } from "@/lib/format";
-import { draftCake } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
 import { wideNarrowBand } from "@/lib/wide-layout";
+
+/** Shown when the draft's cake can't be loaded (no draft, API down, or the cake left the menu). */
+const UNKNOWN_CAKE = "העוגה שבחרת";
+
+/** The draft's cake from the API: undefined while loading, null when it can't be loaded. */
+function useDraftCake(cakeId: string): Cake | null | undefined {
+  const [loaded, setLoaded] = useState<{ id: string; cake: Cake | null } | null>(null);
+  useEffect(() => {
+    if (!cakeId) return;
+    let cancelled = false;
+    apiFetch(`/cakes/${encodeURIComponent(cakeId)}`, cakeResponseSchema)
+      .then(({ cake }) => !cancelled && setLoaded({ id: cakeId, cake }))
+      .catch(() => !cancelled && setLoaded({ id: cakeId, cake: null }));
+    return () => {
+      cancelled = true;
+    };
+  }, [cakeId]);
+  if (!cakeId) return null;
+  return loaded?.id === cakeId ? loaded.cake : undefined;
+}
 
 // TODO(stage 5): load the order by id from the API (created by the payment webhook).
 export default function OrderConfirmationPage() {
   const { id } = useParams<{ id: string }>();
   const { draft } = useOrderDraft();
-  const cake = draftCake(draft.cakeId);
+  const cake = useDraftCake(draft.cakeId);
 
   return (
     <>
@@ -37,7 +59,10 @@ export default function OrderConfirmationPage() {
         </section>
         <Card className="p-gutter-md flex flex-col gap-gutter-sm">
           <SummaryRow label="עוגה" divider valueClassName="font-title text-title-md">
-            {cake.fullName}
+            {cake === undefined ? "טוענים…" : (cake?.name ?? UNKNOWN_CAKE)}
+            {cake?.sizeLabel ? (
+              <span className="block font-label text-label-sm font-normal text-light-on-surface-variant">{cake.sizeLabel}</span>
+            ) : null}
           </SummaryRow>
           <SummaryRow label="תאריך ושעת איסוף" divider valueClassName="tabular-nums">
             {pickupDateLabel(draft.pickupDate)} · {draft.pickupTime}

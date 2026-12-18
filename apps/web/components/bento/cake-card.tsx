@@ -11,7 +11,7 @@ import { useOrderDraft } from "./order-draft";
 
 type CakeCardProps = {
   cake: Cake;
-  /** "showcase": small white card in the home page row (blush showcase template). "menu": menu card with size. */
+  /** "showcase": small white card in the home page row (blush showcase template). "menu": menu card. Neither shows the size. */
   variant: "showcase" | "menu";
   /** Heading level of the cake name. Default: h2 on the menu, h3 on home. Use h3 under a menu section heading. */
   titleAs?: "h2" | "h3";
@@ -74,7 +74,6 @@ export function CakeCard({ cake, variant, titleAs }: CakeCardProps) {
         ) : null}
         <span className="font-label text-label-md font-medium text-light-secondary tabular-nums">
           {formatPrice(cake.priceAgorot)}
-          {isMenu ? ` · ${cake.sizeLabel}` : null}
         </span>
         <Button variant="primary" size="sm" block={isMenu} onClick={choose} className="mt-auto">
           בחרי עוגה

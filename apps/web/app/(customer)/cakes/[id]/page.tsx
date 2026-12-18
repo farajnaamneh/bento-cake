@@ -52,17 +52,25 @@ export default async function CakeCustomizationPage({ params }: { params: Promis
           height={352}
           sizes={WIDE_LAYOUT ? `(min-width: 64rem) 496px, ${WIDE_QUERY} 640px, 448px` : "448px"}
           priority
-          className="w-full h-44 rounded-[2px] wide:h-80 wide-lg:row-span-2 wide-lg:h-auto wide-lg:aspect-square wide-lg:self-start wide-lg:sticky wide-lg:top-gutter-lg"
+          className="w-full h-64 rounded-[2px] wide:h-80 wide-lg:row-span-2 wide-lg:h-auto wide-lg:aspect-square wide-lg:self-start wide-lg:sticky wide-lg:top-gutter-lg"
         />
         <WideBox className="flex flex-col gap-gutter-md wide-lg:col-start-2 wide-lg:row-start-1">
         <section className="flex flex-col gap-gutter-sm">
           <div className="flex items-center justify-between gap-gutter-sm">
             <h2 className="font-headline text-headline-lg text-ink">{cake.name}</h2>
-            <span className="font-label text-label-sm text-light-on-secondary-container bg-light-secondary-container rounded-full px-gutter-sm py-gutter-xs shrink-0">
-              {cake.sizeLabel}
-            </span>
+            {/* The size shows here (and in checkout and the order page), never on the menu or home cards. */}
+            {cake.sizeLabel ? (
+              <span className="font-label text-label-sm text-light-on-secondary-container bg-light-secondary-container rounded-full px-gutter-sm py-gutter-xs shrink-0">
+                {cake.sizeLabel}
+              </span>
+            ) : null}
           </div>
-          <p className="font-body text-body-md text-light-on-surface-variant text-pretty">{cake.description}</p>
+          {cake.description ? (
+            <p className="font-body text-body-md text-light-on-surface-variant text-pretty">{cake.description}</p>
+          ) : null}
+          {cake.extrasNote ? (
+            <p className="font-body text-body-md text-light-on-surface text-pretty">{cake.extrasNote}</p>
+          ) : null}
           <div className="bg-light-surface-container-low rounded-[2px] p-gutter-md flex items-center justify-between gap-gutter-sm">
             <div className="flex flex-col gap-gutter-xs">
               <span className="font-label text-label-md text-light-on-surface">אלרגנים</span>

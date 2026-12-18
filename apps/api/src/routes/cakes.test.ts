@@ -63,7 +63,7 @@ describe.skipIf(!url)("cakes API (bento_test)", () => {
     const { body } = await get("/cakes");
     const first = (body as { cakes: Record<string, unknown>[] }).cakes[0] ?? {};
     expect(Object.keys(first).sort()).toEqual(
-      ["allergens", "description", "id", "imageUrl", "name", "priceAgorot", "sectionId", "sizeLabel"].sort(),
+      ["allergens", "description", "extrasNote", "id", "imageUrl", "name", "priceAgorot", "sectionId", "sizeLabel"].sort(),
     );
   });
 
@@ -101,23 +101,24 @@ describe.skipIf(!url)("cakes API (bento_test)", () => {
     }
   });
 
-  it("still lists a cake with no image, with imageUrl null, and serves it by id", async () => {
+  it("still lists a cake with no image and no size, with those fields null, and serves it by id", async () => {
     await prisma.cake.create({
       data: {
         id: NO_IMAGE_ID,
         name: "עוגת בדיקה בלי תמונה",
         description: "בדיקה",
-        sizeLabel: 'קוטר 10 ס"מ',
+        sizeLabel: null,
         priceAgorot: 10000,
         imageUrl: null,
         allergens: null,
+        extrasNote: "שורת בדיקה",
         sortOrder: 99,
       },
     });
 
     const list = cakeListResponseSchema.parse((await get("/cakes")).body);
     const listed = list.cakes.find((c) => c.id === NO_IMAGE_ID);
-    expect(listed).toMatchObject({ imageUrl: null, allergens: null });
+    expect(listed).toMatchObject({ imageUrl: null, allergens: null, sizeLabel: null, extrasNote: "שורת בדיקה" });
     expect(list.cakes.at(-1)?.id).toBe(NO_IMAGE_ID);
 
     const one = await get(`/cakes/${NO_IMAGE_ID}`);

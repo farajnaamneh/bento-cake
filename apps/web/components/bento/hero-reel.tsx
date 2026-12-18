@@ -40,11 +40,12 @@ function useWideHero(): boolean {
 /**
  * Short silent cake reel behind the home hero text (trial, see PR #23).
  * The hero's next/image stays underneath as the first paint and LCP element; the video
- * only shows once it is playing, and its first frame is the same berry photo.
+ * only shows once it is playing, and its first frame is the same birthday cake photo (images/hero.webp).
  * With prefers-reduced-motion nothing loads and only the photo shows (WCAG 2.3.3).
  * The pause button covers WCAG 2.2.2 (moving content longer than 5 seconds).
- * Every frame keeps the hero text at >= 5.64:1 under the tint and scrim (measured on all frames).
- * The desktop layout has its own wide video (three cakes side by side, one cut per second in total).
+ * Every frame keeps the hero text at >= 5.5:1 under the tint and scrim (measured on all frames of both reels:
+ * phone 5.64:1, wide 5.50:1). The photos are the bakery's products on white, so white is the worst case.
+ * The desktop layout has its own wide video (a product on each side, the middle left empty under the text).
  * Only one <video> exists at a time, so each device downloads only its own file.
  */
 export function HeroReel() {
@@ -87,7 +88,7 @@ function Reel({ wide, autoPlay, onToggle }: ReelProps) {
         playsInline
         preload="none"
         // The wide still is already underneath (app/(customer)/page.tsx), so it is not downloaded again here.
-        poster={wide ? undefined : "/images/cake_berry.jpg"}
+        poster={wide ? undefined : "/images/hero.webp"}
         aria-hidden="true"
         tabIndex={-1}
         onPlaying={() => {

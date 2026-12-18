@@ -15,7 +15,13 @@ type CakeImageProps = {
   className: string;
 };
 
-/** Cake photo, or the default image (soft placeholder with a cake icon) when the cake has no photo (story 1). */
+/** Product photos shot on a white background. They are shown whole on white, so nothing is cut off. */
+const WHITE_PHOTOS = "/images/products/";
+
+/**
+ * Cake photo, or the default image (soft placeholder with a cake icon) when the cake has no photo (story 1).
+ * A photo under WHITE_PHOTOS is fitted inside the frame (trays and boxes keep their ends); others fill it.
+ */
 export function CakeImage({ cake, width, height, sizes, priority, className }: CakeImageProps) {
   if (!cake.imageUrl) {
     return (
@@ -36,7 +42,10 @@ export function CakeImage({ cake, width, height, sizes, priority, className }: C
       height={height}
       sizes={sizes}
       priority={priority}
-      className={cn("object-cover bg-light-surface-container", className)}
+      className={cn(
+        cake.imageUrl.startsWith(WHITE_PHOTOS) ? "object-contain bg-white p-[4%]" : "object-cover bg-light-surface-container",
+        className,
+      )}
     />
   );
 }
