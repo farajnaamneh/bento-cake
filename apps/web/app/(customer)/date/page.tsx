@@ -9,8 +9,11 @@ import { Choice } from "@/components/bento/choice";
 import { Icon } from "@/components/bento/icon";
 import { InfoNote } from "@/components/bento/info-note";
 import { useOrderDraft } from "@/components/bento/order-draft";
+import { WideBox } from "@/components/bento/wide-box";
 import { apiFetch } from "@/lib/api";
 import { dayOfMonth, formatDayLabel, WEEKDAY_LETTERS } from "@/lib/format";
+import { cn } from "@/lib/utils";
+import { wideFlowBand } from "@/lib/wide-layout";
 import { addDays, leadingBlanks, monthLabel, PAGE_DAYS, unavailableReason } from "./calendar-grid";
 
 const monthNavClasses = "inline-flex items-center justify-center size-11 rounded-full border border-light-outline/60";
@@ -66,7 +69,14 @@ export default function DatePickerPage() {
   return (
     <>
       <ScreenHeader title="מתי צריך את העוגה?" backHref="/" />
-      <main className="flex-1 px-page-margin py-gutter-lg flex flex-col gap-gutter-lg">
+      {/* Desktop: the calendar on the right, the chosen date and its button on the left (plan, section b). */}
+      <WideBox
+        className={cn(
+          "flex-1 flex flex-col wide:pb-[64px] wide-lg:grid wide-lg:grid-cols-[minmax(0,1fr)_340px] wide-lg:gap-x-[48px] wide-lg:items-start",
+          wideFlowBand,
+        )}
+      >
+      <main className="flex-1 px-page-margin py-gutter-lg flex flex-col gap-gutter-lg wide:px-0">
         <div className="flex items-center justify-between">
           <button
             type="button"
@@ -90,9 +100,9 @@ export default function DatePickerPage() {
         </div>
         <section
           aria-busy={!current}
-          className="bg-white rounded-[2px] shadow-card px-[6px] py-gutter-md flex flex-col gap-gutter-sm"
+          className="bg-white rounded-[2px] shadow-card px-[6px] py-gutter-md flex flex-col gap-gutter-sm wide:p-gutter-lg"
         >
-          <div className="grid grid-cols-7 gap-[3px] text-center">
+          <div className="grid grid-cols-7 gap-[3px] text-center wide:gap-gutter-sm">
             {WEEKDAY_LETTERS.map((letter) => (
               <span key={letter} className="font-label text-label-sm text-light-on-surface-variant py-gutter-xs">
                 {letter}
@@ -109,6 +119,7 @@ export default function DatePickerPage() {
                   key={day.date}
                   shape="day"
                   state={state}
+                  className="wide:h-14 wide:text-[17px]"
                   aria-label={reason ? `${formatDayLabel(day.date)}, ${reason}` : formatDayLabel(day.date)}
                   onClick={() =>
                     day.date !== draft.pickupDate && update({ pickupDate: day.date, pickupTime: "", pickupTimeId: "" })
@@ -132,10 +143,10 @@ export default function DatePickerPage() {
         ) : null}
         <InfoNote icon="info">ימים מחוקים סגורים להזמנות, מלאים, או קרובים מדי לזמן ההכנה הנדרש.</InfoNote>
       </main>
-      <BottomBar>
-        <div className="flex items-center justify-between">
+      <BottomBar className="wide:mt-0 wide:border-t-0 wide:bg-white wide:shadow-card wide:p-gutter-lg wide:gap-gutter-md wide-lg:mt-gutter-lg wide-lg:sticky wide-lg:top-gutter-lg">
+        <div className="flex items-center justify-between wide-lg:flex-col wide-lg:items-start wide-lg:gap-gutter-xs">
           <span className="font-label text-label-sm text-light-on-surface-variant">התאריך שנבחר</span>
-          <span className="font-title text-title-md text-light-on-surface">
+          <span className="font-title text-title-md text-light-on-surface wide-lg:text-title-lg">
             {pickedOpen ? formatDayLabel(draft.pickupDate) : "—"}
           </span>
         </div>
@@ -149,6 +160,7 @@ export default function DatePickerPage() {
           בחרי עוגה לתאריך הזה
         </ButtonLink>
       </BottomBar>
+      </WideBox>
     </>
   );
 }

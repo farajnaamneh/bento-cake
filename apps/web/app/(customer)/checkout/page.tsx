@@ -20,9 +20,11 @@ import { Icon } from "@/components/bento/icon";
 import { InfoNote } from "@/components/bento/info-note";
 import { useOrderDraft } from "@/components/bento/order-draft";
 import { SummaryRow } from "@/components/bento/summary-row";
+import { WideBox } from "@/components/bento/wide-box";
 import { ApiError, apiFetch } from "@/lib/api";
 import { formatDayLabel, formatPrice } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { wideFlowBand, wideNarrowBand } from "@/lib/wide-layout";
 import { buildHoldRequest, holdErrorMessage, shouldPickAnotherTime, validateContact, type FieldErrors } from "./hold-request";
 
 type Loaded = { cake: Cake; policy: PickupPolicyResponse } | { error: true };
@@ -63,8 +65,8 @@ export default function OrderSummaryPage() {
   if (!ready) {
     return (
       <>
-        <ScreenHeader title="סיכום ותשלום" backHref={backHref} />
-        <main className="flex-1 px-page-margin py-gutter-lg flex flex-col gap-gutter-lg">
+        <ScreenHeader title="סיכום ותשלום" backHref={backHref} wideBand={wideNarrowBand} />
+        <main className={cn("flex-1 px-page-margin py-gutter-lg flex flex-col gap-gutter-lg wide:pb-[64px]", wideNarrowBand)}>
           <InfoNote icon="info">עוד לא נבחרו עוגה ושעת איסוף.</InfoNote>
           <ButtonLink href={backHref} size="lg" block>
             {draft.cakeId ? "לבחירת שעת איסוף" : "לתפריט"}
@@ -105,16 +107,32 @@ export default function OrderSummaryPage() {
   return (
     <>
       <ScreenHeader title="סיכום ותשלום" backHref={backHref} />
-      <main className="flex-1 px-page-margin py-gutter-lg flex flex-col gap-gutter-lg">
+      {/* Desktop from 1024px (plan, section b): the details form and the policies on the right; the order summary,
+          the messages about paying and the pay button on the left. The code keeps the phone order: main spans both
+          columns and passes them on (subgrid), so the pay button, outside main, can sit under the summary. */}
+      <WideBox
+        className={cn(
+          "flex-1 flex flex-col wide:pb-[64px] wide-lg:grid wide-lg:grid-cols-[minmax(0,1fr)_400px] wide-lg:grid-rows-[repeat(6,auto)_1fr] wide-lg:gap-x-[48px]",
+          wideFlowBand,
+        )}
+      >
+      <main className="flex-1 px-page-margin py-gutter-lg flex flex-col gap-gutter-lg wide:px-0 wide-lg:col-start-1 wide-lg:row-start-1 wide-lg:col-span-2 wide-lg:row-span-7 wide-lg:grid wide-lg:grid-cols-subgrid wide-lg:grid-rows-subgrid wide-lg:gap-x-[48px] wide-lg:gap-y-0 wide-lg:pb-0">
         {loaded && "error" in loaded ? (
-          <InfoNote icon="error" iconClassName="text-light-error" className="border-light-error">
+          <InfoNote
+            icon="error"
+            iconClassName="text-light-error"
+            className="border-light-error wide-lg:col-span-2 wide-lg:row-start-1 wide-lg:mb-gutter-lg"
+          >
             לא הצלחנו לטעון את פרטי ההזמנה. ייתכן שהשעה כבר לא זמינה.{" "}
             <Link href={backHref} className="text-light-secondary underline">
               לבחירת שעה
             </Link>
           </InfoNote>
         ) : null}
-        <Card className="p-gutter-md flex flex-col gap-gutter-sm" aria-busy={!cake}>
+        <Card
+          className="p-gutter-md flex flex-col gap-gutter-sm wide:p-gutter-lg wide-lg:col-start-2 wide-lg:row-start-2 wide-lg:self-start"
+          aria-busy={!cake}
+        >
           <header className="flex items-center gap-gutter-md pb-gutter-sm border-b border-light-outline-variant">
             {cake ? (
               <CakeImage cake={cake} width={128} height={128} className="w-16 h-16 rounded-md shrink-0" />
@@ -148,8 +166,9 @@ export default function OrderSummaryPage() {
             </SummaryRow>
           </div>
         </Card>
+        <WideBox className="flex flex-col gap-gutter-lg wide-lg:col-start-1 wide-lg:row-start-2 wide-lg:row-span-6">
         <section className="flex flex-col gap-gutter-md">
-          <h2 className="font-title text-title-md text-light-on-surface">פרטים לאישור הזמנה</h2>
+          <h2 className="font-title text-title-md text-light-on-surface wide:text-title-lg">פרטים לאישור הזמנה</h2>
           <Field label="שם מלא">
             <input
               type="text"
@@ -207,8 +226,9 @@ export default function OrderSummaryPage() {
             תנאי השימוש
           </Link>
         </InfoNote>
+        </WideBox>
         {mustConfirm ? (
-          <div className="w-full rounded-lg border border-light-error bg-light-surface-container-low p-gutter-md flex flex-col gap-gutter-sm">
+          <div className="w-full rounded-lg border border-light-error bg-light-surface-container-low p-gutter-md flex flex-col gap-gutter-sm wide-lg:col-start-2 wide-lg:row-start-3 wide-lg:mt-gutter-md">
             <div className="flex items-center gap-gutter-sm">
               <Icon name="warning" className="text-title-md text-light-error" />
               <h3 className="font-title text-title-md text-light-error">לא ניתנת לביטול</h3>
@@ -228,12 +248,21 @@ export default function OrderSummaryPage() {
           </div>
         ) : null}
         {held ? (
-          <InfoNote icon="schedule" iconClassName="text-light-secondary" className="border-light-secondary blush:border-light-secondary" title="השעה נשמרה">
+          <InfoNote
+            icon="schedule"
+            iconClassName="text-light-secondary"
+            className="border-light-secondary blush:border-light-secondary wide-lg:col-start-2 wide-lg:row-start-4 wide-lg:mt-gutter-md"
+            title="השעה נשמרה"
+          >
             השעה נשמרה לך ל-{held.holdMinutes} דקות. התשלום באתר ייפתח בקרוב
           </InfoNote>
         ) : null}
         {submit.state === "failed" ? (
-          <InfoNote icon="error" iconClassName="text-light-error" className="border-light-error">
+          <InfoNote
+            icon="error"
+            iconClassName="text-light-error"
+            className="border-light-error wide-lg:col-start-2 wide-lg:row-start-5 wide-lg:mt-gutter-md"
+          >
             {submit.message}{" "}
             {submit.pickAgain ? (
               <Link href={backHref} className="text-light-secondary underline">
@@ -243,7 +272,7 @@ export default function OrderSummaryPage() {
           </InfoNote>
         ) : null}
       </main>
-      <BottomBar>
+      <BottomBar className="wide:mt-0 wide:border-t-0 wide:bg-white wide:shadow-card wide:p-gutter-lg wide-lg:col-start-2 wide-lg:row-start-6 wide-lg:self-start wide-lg:mt-gutter-md">
         <div className="flex items-center justify-center gap-gutter-xs text-light-on-surface-variant">
           <Icon name="lock" className="text-label-lg" />
           <span className="font-label text-label-sm">התשלום מתבצע בדף הסליקה המאובטח של הספק</span>
@@ -252,6 +281,7 @@ export default function OrderSummaryPage() {
           {submit.state === "sending" ? "שומרים את השעה…" : `לתשלום ${price}`}
         </Button>
       </BottomBar>
+      </WideBox>
     </>
   );
 }

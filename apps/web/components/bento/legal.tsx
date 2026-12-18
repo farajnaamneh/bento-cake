@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { businessDetail, type BusinessField } from "@/lib/business";
 import { cn } from "@/lib/utils";
+import { wideTextBand } from "@/lib/wide-layout";
 import { ScreenHeader } from "./app-header";
 import { Icon } from "./icon";
 
@@ -80,8 +81,10 @@ type LegalPageProps = {
 export function LegalPage({ title, updated, className, children }: LegalPageProps) {
   return (
     <>
-      <ScreenHeader title={title} backHref="/" backLabel="חזרה לדף הבית" />
-      <main className={cn("flex-1 px-page-margin py-gutter-lg flex flex-col gap-gutter-lg", className)}>
+      <ScreenHeader title={title} backHref="/" backLabel="חזרה לדף הבית" wideBand={wideTextBand} />
+      <main
+        className={cn("flex-1 px-page-margin py-gutter-lg flex flex-col gap-gutter-lg wide:pb-[64px]", wideTextBand, className)}
+      >
         {/* TODO(stage 8): remove the banner once the lawyer approves the wording. */}
         <div
           role="note"

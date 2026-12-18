@@ -64,13 +64,13 @@ export function CakeCard({ cake, variant, titleAs }: CakeCardProps) {
         cake={cake}
         width={400}
         height={144}
-        sizes="(max-width: 448px) 50vw, 224px"
-        className="w-full h-36"
+        sizes={WIDE_LAYOUT ? `${WIDE_QUERY} 336px, (max-width: 448px) 50vw, 224px` : "(max-width: 448px) 50vw, 224px"}
+        className="w-full h-36 wide:h-auto wide:aspect-[0.9]"
       />
-      <div className="p-gutter-sm flex-1 flex flex-col items-center text-center gap-gutter-xs">
-        <Title className="font-label text-[16px] leading-tight font-medium text-ink">{cake.name}</Title>
+      <div className="p-gutter-sm flex-1 flex flex-col items-center text-center gap-gutter-xs wide:p-gutter-md wide:items-stretch wide:text-start wide:gap-gutter-sm">
+        <Title className="font-label text-[16px] leading-tight font-medium text-ink wide:text-[18px]">{cake.name}</Title>
         {cake.description ? (
-          <p className="font-label text-label-sm text-light-on-surface-variant line-clamp-2">{cake.description}</p>
+          <p className="font-label text-label-sm text-light-on-surface-variant line-clamp-2 wide:line-clamp-none wide:text-[14px] wide:leading-[1.45]">{cake.description}</p>
         ) : null}
         <span className="font-label text-label-md font-medium text-light-secondary tabular-nums">
           {formatPrice(cake.priceAgorot)}
