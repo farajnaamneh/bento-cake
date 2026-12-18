@@ -38,3 +38,15 @@ export function groupCakesBySection(cakes: Cake[], sections: MenuSection[]): Men
   if (other.length > 0) groups.push({ id: null, name: OTHER_SECTION_NAME, cakes: other });
   return groups;
 }
+
+/**
+ * Cakes for the home page row: the first cake of each section (in section order) first, so the row
+ * shows the range, then the next cakes in menu order, up to `count`. Works on the plain list too.
+ */
+export function pickFeaturedCakes(cakes: Cake[], sections: MenuSection[], count: number): Cake[] {
+  const groups = groupCakesBySection(cakes, sections);
+  const firsts = groups.flatMap((g) => g.cakes.slice(0, 1));
+  const chosen = new Set(firsts.map((c) => c.id));
+  const rest = groups.flatMap((g) => g.cakes).filter((c) => !chosen.has(c.id));
+  return [...firsts, ...rest].slice(0, count);
+}

@@ -141,7 +141,7 @@ export default function OrderSummaryPage() {
             )}
             <div className="flex-1 min-w-0">
               <h2 className="font-title text-title-md text-light-on-surface">{cake?.name ?? "טוענים…"}</h2>
-              {cake ? (
+              {cake?.sizeLabel ? (
                 <p className="font-label text-label-sm text-light-on-surface-variant">{cake.sizeLabel}</p>
               ) : null}
             </div>

@@ -20,6 +20,7 @@ const CAKE_FIELDS = {
   priceAgorot: true,
   imageUrl: true,
   allergens: true,
+  extrasNote: true,
   sectionId: true,
   section: { select: { isActive: true } },
 } as const;

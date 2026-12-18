@@ -1,6 +1,6 @@
 import type { Cake, MenuSection } from "@bento/shared";
 import { describe, expect, it } from "vitest";
-import { groupCakesBySection, OTHER_SECTION_NAME } from "./menu-sections";
+import { groupCakesBySection, OTHER_SECTION_NAME, pickFeaturedCakes } from "./menu-sections";
 
 const birthdays: MenuSection = { id: "00000000-0000-4000-8000-0000000000b1", name: "ימי הולדת" };
 const kids: MenuSection = { id: "00000000-0000-4000-8000-0000000000b2", name: "לילדים" };
@@ -11,10 +11,11 @@ function cake(n: number, sectionId: string | null): Cake {
     id: `00000000-0000-4000-8000-0000000000c${n}`,
     name: `עוגה ${n}`,
     description: "",
-    sizeLabel: 'קוטר 10 ס"מ',
+    sizeLabel: null,
     priceAgorot: 10000,
     imageUrl: null,
     allergens: null,
+    extrasNote: null,
     sectionId,
   };
 }
@@ -48,5 +49,18 @@ describe("groupCakesBySection (D-49)", () => {
 
   it("returns no groups for an empty menu", () => {
     expect(groupCakesBySection([], [birthdays])).toEqual([]);
+  });
+});
+
+describe("pickFeaturedCakes (home page row)", () => {
+  it("takes the first cake of each section, then fills up in menu order", () => {
+    const cakes = [cake(1, birthdays.id), cake(2, birthdays.id), cake(3, birthdays.id), cake(4, love.id), cake(5, null)];
+    const names = pickFeaturedCakes(cakes, [birthdays, kids, love], 4).map((c) => c.name);
+    expect(names).toEqual(["עוגה 1", "עוגה 4", "עוגה 5", "עוגה 2"]);
+  });
+
+  it("returns fewer when the menu is short, and none when it is empty", () => {
+    expect(pickFeaturedCakes([cake(1, love.id)], [love], 4)).toHaveLength(1);
+    expect(pickFeaturedCakes([], [love], 4)).toEqual([]);
   });
 });

@@ -12,15 +12,15 @@ import { businessDetail } from "@/lib/business";
 import { HERO_TINT_ALPHA, WIDE_HERO_SCRIM, heroScrimCss } from "@/lib/contrast";
 import { whatsappHref } from "@/lib/format";
 import { homeSections } from "@/lib/home-sections";
-import { BUSINESS, HERO_IMAGE } from "@/lib/mock-data";
+import { pickFeaturedCakes } from "@/lib/menu-sections";
 import { cn } from "@/lib/utils";
 import { WIDE_LAYOUT, WIDE_QUERY, wideBand } from "@/lib/wide-layout";
 
-/** First menu cakes for the home row. The home page still renders if the API is down. */
+/** Four menu cakes for the home row, one from each section first. The home page still renders if the API is down. */
 async function loadFeaturedCakes(): Promise<Cake[]> {
   try {
-    const { cakes } = await apiFetch("/cakes", cakeListResponseSchema);
-    return cakes.slice(0, 4);
+    const { cakes, sections } = await apiFetch("/cakes", cakeListResponseSchema);
+    return pickFeaturedCakes(cakes, sections, 4);
   } catch {
     return [];
   }
@@ -36,7 +36,11 @@ const pillClass =
 // Shared by the title and its dark layers: WIDE_HERO_SCRIM is measured in em of the title.
 const wideTitleSize = "wide:text-[72px] wide-xl:text-[92px]";
 
-const HERO_ALT = "עוגת בנטו פירות יער ומסקרפונה";
+// Hero stills: the real birthday cake photo on white, placed low so the title sits on plain background.
+// Made from apps/web/public/images/products/birthday-22cm.webp (same photo as the reel's first frame).
+const HERO_IMAGE = "/images/hero.webp";
+const HERO_WIDE_IMAGE = "/images/hero_wide.webp";
+const HERO_ALT = "עוגת יום הולדת עם לבבות ורודים וסרט ורוד";
 const heroStillClass = "object-cover wide:object-right wide-lg:object-center";
 
 /** First paint of the hero, under the video. With the desktop layout on, <picture> makes each width load one still. */
@@ -45,7 +49,7 @@ function HeroStill() {
     return <Image src={HERO_IMAGE} alt={HERO_ALT} fill priority sizes="448px" className={heroStillClass} />;
   }
   const phone = getImageProps({ src: HERO_IMAGE, alt: HERO_ALT, fill: true, sizes: "448px", loading: "eager" }).props;
-  const wide = getImageProps({ src: "/images/hero_wide.jpg", alt: "", width: 1920, height: 854, sizes: "100vw" }).props;
+  const wide = getImageProps({ src: HERO_WIDE_IMAGE, alt: "", width: 1920, height: 854, sizes: "100vw" }).props;
   return (
     <picture className="absolute inset-0">
       <source media={WIDE_QUERY} srcSet={wide.srcSet} sizes={wide.sizes} />
@@ -111,8 +115,8 @@ export default async function WelcomePage() {
             Bento.cake
           </h1>
           <p className="mt-[6px] font-body text-[20px] leading-[1.25] font-light text-balance wide:mt-[12px] wide:text-[22px] wide:leading-[1.35] wide-lg:mt-[16px] wide-lg:text-[24px]">
-            עוגת בנטו אישית בקוטר {BUSINESS.cakeDiameter}, {WIDE_LAYOUT ? <br className="hidden wide:inline" /> : null}
-            נאפית במיוחד למועד שלך
+            עוגות לימי הולדת, לאהבה ולחגים, {WIDE_LAYOUT ? <br className="hidden wide:inline" /> : null}
+            נאפות לפי הזמנה
           </p>
           <div className="mt-gutter-lg flex flex-wrap justify-center gap-[12px] wide:gap-[16px] wide-lg:mt-[32px]">
             <Link href="/date" className={pillClass}>
@@ -173,10 +177,7 @@ export default async function WelcomePage() {
       </section>
 
       <footer className="px-gutter-md pt-[14px] pb-gutter-lg border-t border-[#eee] flex flex-wrap items-center justify-between gap-gutter-sm font-label text-[13px] text-muted-aa wide:hidden">
-        <span>
-          קוטר {BUSINESS.cakeDiameter}
-          {pickupAddressShort ? ` · ${pickupAddressShort}` : null}
-        </span>
+        <span>{pickupAddressShort}</span>
         {/* Dedicated, prominent cancellation link on the home page (Consumer Protection Law s.14I). */}
         <Link
           href={`/cancellation#${HOW_TO_CANCEL_ID}`}

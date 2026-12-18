@@ -12,7 +12,7 @@ export default function TermsPage() {
     <LegalPage title="תנאי שימוש" updated="28.11.2026">
       <LegalSection title="מי אנחנו">
         <p>
-          Bento.cake היא מאפייה של עוגות בנטו אישיות, שמופעלת בידי{" "}
+          Bento.cake היא מאפייה של עוגות ומגשים מתוקים לפי הזמנה, שמופעלת בידי{" "}
           <BusinessDetail field="legalName" missing="השם המשפטי של העסק" /> (ח.פ. או עוסק מורשה:{" "}
           <BusinessDetail field="registrationNumber" missing="מספר עוסק או ח.פ." />), בכתובת{" "}
           <BusinessDetail field="businessAddress" missing="כתובת העסק" />. טלפון:{" "}
