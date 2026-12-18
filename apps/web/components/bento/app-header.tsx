@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { wideFlowBand } from "@/lib/wide-layout";
 import { Icon } from "./icon";
 import { SiteHeader } from "./site-header";
 
@@ -36,20 +37,27 @@ type ScreenHeaderProps = {
   backHref: string;
   backLabel?: string;
   trailing?: ReactNode;
+  /** Side padding of the row in the desktop layout, the same as the page content under it. */
+  wideBand?: string;
 };
 
 /**
  * Customer flow screen header: the shared site bar (logo + menu, as on the home page),
  * then the back button + title row, with an optional trailing item (e.g. the cake price).
  */
-export function ScreenHeader({ title, backHref, backLabel, trailing }: ScreenHeaderProps) {
+export function ScreenHeader({ title, backHref, backLabel, trailing, wideBand = wideFlowBand }: ScreenHeaderProps) {
   return (
     <>
       <SiteHeader />
-      <div className="bg-white px-page-margin pt-gutter-md pb-gutter-sm flex items-center justify-between gap-gutter-md">
-        <div className="flex items-center gap-gutter-sm">
+      <div
+        className={cn(
+          "bg-white px-page-margin pt-gutter-md pb-gutter-sm flex items-center justify-between gap-gutter-md wide:pt-[40px] wide:pb-[8px]",
+          wideBand,
+        )}
+      >
+        <div className="flex items-center gap-gutter-sm wide:gap-gutter-md">
           <BackButton href={backHref} label={backLabel} />
-          <h1 className="font-headline text-[24px] leading-tight font-bold text-ink">{title}</h1>
+          <h1 className="font-headline text-[24px] leading-tight font-bold text-ink wide:text-[34px]">{title}</h1>
         </div>
         {trailing}
       </div>
