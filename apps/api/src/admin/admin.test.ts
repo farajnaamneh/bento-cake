@@ -238,7 +238,7 @@ describe.skipIf(!url)("/api/admin", () => {
         id: orderIds.noon,
         pickupDate: DAY,
         pickupTime: "12:00",
-        cakeName: "עוגת בנטו שוקולד",
+        cakeName: "עוגת יום הולדת",
         cakeMessage: "יום הולדת",
         customerNote: "קרם ורוד",
         customerName: "לקוחת בדיקה",

@@ -24,7 +24,7 @@ const url = testDatabaseUrl();
 const RANGE_FROM = toDbDate("2027-01-01");
 // Monday 1 March 2027, 10:00 Israel time.
 const START_CLOCK = new Date("2027-03-01T08:00:00Z");
-const CHOCOLATE = "00000000-0000-4000-8000-000000000001"; // seed cake, 12000 agorot
+const CAKE = "00000000-0000-4000-8000-000000000101"; // seed cake (birthday 22 cm), 35000 agorot
 const TEST_PHONE_PREFIX = "054-99";
 const MIN = 60_000;
 
@@ -89,11 +89,11 @@ describe.skipIf(!url)("availability API and slot holds (bento_test)", () => {
     await prisma.order.create({
       data: {
         customerId: customer.id,
-        cakeId: CHOCOLATE,
+        cakeId: CAKE,
         pickupDate: toDbDate(date),
         pickupTimeId: id(time),
         pickupTime: new Date(`1970-01-01T${time}:00Z`),
-        priceAgorot: 12000,
+        priceAgorot: 35000,
         source: "app",
         status,
       },
@@ -105,10 +105,10 @@ describe.skipIf(!url)("availability API and slot holds (bento_test)", () => {
     await prisma.slotHold.create({
       data: {
         customerId: customer.id,
-        cakeId: CHOCOLATE,
+        cakeId: CAKE,
         pickupDate: toDbDate(date),
         pickupTimeId: id(time),
-        priceAgorot: 12000,
+        priceAgorot: 35000,
         termsAcceptedAt: clock,
         expiresAt,
       },
@@ -117,7 +117,7 @@ describe.skipIf(!url)("availability API and slot holds (bento_test)", () => {
 
   function holdBody(date: string, time: string, overrides: Partial<CreateHoldRequest> = {}): CreateHoldRequest {
     return {
-      cakeId: CHOCOLATE,
+      cakeId: CAKE,
       pickupDate: date,
       pickupTimeId: id(time),
       cakeMessage: "מזל טוב",
@@ -297,7 +297,7 @@ describe.skipIf(!url)("availability API and slot holds (bento_test)", () => {
       const hold = await prisma.slotHold.findUniqueOrThrow({ where: { id: body.holdId }, include: { customer: true } });
       expect(hold).toMatchObject({
         status: "active",
-        priceAgorot: 12000,
+        priceAgorot: 35000,
         cakeMessage: "מזל טוב",
         customerNote: "קרם ורוד",
         pickupTimeId: id("16:00"),

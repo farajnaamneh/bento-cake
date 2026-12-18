@@ -47,15 +47,17 @@ describe.skipIf(!url)("cakes API (bento_test)", () => {
     await getPrisma().$disconnect();
   });
 
-  it("lists the 5 seeded active cakes in menu order, each with price in agorot and size", async () => {
+  it("lists the 9 products in menu order, each with price in agorot and a size only where it has one", async () => {
     const { status, body } = await get("/cakes");
     expect(status).toBe(200);
     const { cakes } = cakeListResponseSchema.parse(body);
-    expect(cakes).toHaveLength(5);
-    expect(cakes.map((c) => c.priceAgorot)).toEqual([12000, 13000, 11000, 14000, 14000]);
+    expect(cakes).toHaveLength(9);
+    expect(cakes.map((c) => c.priceAgorot)).toEqual([35000, 30000, 25000, 15000, 15000, 21000, 10000, 20000, 7000]);
+    expect(cakes.map((c) => c.sizeLabel)).toEqual(['קוטר 22 ס"מ', 'קוטר 20 ס"מ', null, null, null, "30 יחידות", null, null, null]);
+    expect(cakes.filter((c) => c.extrasNote).map((c) => c.extrasNote)).toEqual(["תוספות אחרות בתוספת תשלום"]);
     for (const cake of cakes) {
       expect(Number.isInteger(cake.priceAgorot)).toBe(true);
-      expect(cake.sizeLabel).not.toBe("");
+      expect(cake.allergens).toBeNull();
     }
   });
 

@@ -15,7 +15,7 @@ describe("homeSections", () => {
   });
 
   it("shows the about section and its link only with text", () => {
-    const photo = { src: "/images/cake_berry.jpg", alt: "עוגה" };
+    const photo = { src: "/images/products/tiramisu.webp", alt: "עוגה" };
     expect(homeSections({ ...nothing, about: { text: null, photo } }).about).toBeNull();
     const filled = homeSections({ ...nothing, about: { text: " טקסט לבדיקה ", photo } });
     expect(filled.about).toEqual({ text: "טקסט לבדיקה", photo });
